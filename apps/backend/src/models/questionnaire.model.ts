@@ -1,7 +1,5 @@
 import mongoose, { Schema, Document } from 'mongoose';
 
-// ── Questionnaire ──
-
 export interface IQuestionnaireDocument extends Document {
   categoryId: mongoose.Types.ObjectId;
   title: string;
@@ -83,7 +81,7 @@ const QuestionnaireSchema = new Schema<IQuestionnaireDocument>(
   {
     timestamps: true,
     toJSON: {
-      transform: (_doc, ret) => {
+      transform: (_doc, ret: Record<string, any>) => {
         ret.id = ret._id;
         delete ret._id;
         delete ret.__v;
@@ -141,7 +139,7 @@ const QuestionSchema = new Schema<IQuestionDocument>(
   {
     timestamps: true,
     toJSON: {
-      transform: (_doc, ret) => {
+      transform: (_doc, ret: Record<string, any>) => {
         ret.id = ret._id;
         delete ret._id;
         delete ret.__v;

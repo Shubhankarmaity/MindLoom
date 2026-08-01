@@ -43,7 +43,7 @@ const AssessmentSessionSchema = new Schema<IAssessmentSessionDocument>(
   {
     timestamps: true,
     toJSON: {
-      transform: (_doc, ret) => {
+      transform: (_doc, ret: Record<string, any>) => {
         ret.id = ret._id;
         delete ret._id;
         delete ret.__v;
@@ -89,7 +89,7 @@ const AssessmentAnswerSchema = new Schema<IAssessmentAnswerDocument>(
   {
     timestamps: true,
     toJSON: {
-      transform: (_doc, ret) => {
+      transform: (_doc, ret: Record<string, any>) => {
         ret.id = ret._id;
         delete ret._id;
         delete ret.__v;
@@ -169,7 +169,7 @@ const AssessmentResultSchema = new Schema<IAssessmentResultDocument>(
   {
     timestamps: true,
     toJSON: {
-      transform: (_doc, ret) => {
+      transform: (_doc, ret: Record<string, any>) => {
         ret.id = ret._id;
         delete ret._id;
         delete ret.__v;

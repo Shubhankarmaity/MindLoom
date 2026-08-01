@@ -6,6 +6,7 @@ import rateLimit from 'express-rate-limit';
 import { config } from './config';
 import { errorHandler } from './middleware';
 import { sendSuccess } from './shared';
+import { authRoutes } from './modules/auth';
 
 const app = express();
 
@@ -53,15 +54,7 @@ app.get('/health', (_req, res) => {
 });
 
 // ──── API Routes ────
-// Routes will be registered here as modules are implemented:
-// app.use('/api/v1/auth', authRoutes);
-// app.use('/api/v1/patient', patientRoutes);
-// app.use('/api/v1/assessment', assessmentRoutes);
-// app.use('/api/v1/therapy', therapyRoutes);
-// app.use('/api/v1/ai', aiRoutes);
-// app.use('/api/v1/reports', reportRoutes);
-// app.use('/api/v1/notifications', notificationRoutes);
-// app.use('/api/v1/admin', adminRoutes);
+app.use('/api/v1/auth', authRoutes);
 
 // ──── 404 Handler ────
 app.use((_req, res) => {
