@@ -1,0 +1,70 @@
+services:
+  mongodb:
+    image: mongo:7.0
+    container_name: psychoai-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_DATABASE: psychoai
+    volumes:
+      - mongo-data:/data/db
+
+  redis:
+    image: redis:7.2-alpine
+    container_name: psychoai-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+
+  ai-services:
+    build:
+      context: ../apps/ai-services
+      dockerfile: Dockerfile
+    container_name: psychoai-ai-services
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=true
+      - INTERNAL_API_KEY=dev-internal-key
+      - CORS_ORIGINS=["http://localhost:5000"]
+
+  backend:
+    build:
+      context: ..
+      dockerfile: apps/backend/Dockerfile
+    container_name: psychoai-backend
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - NODE_ENV=production
+      - PORT=5000
+      - MONGODB_URI=mongodb://mongodb:27017/psychoai
+      - REDIS_URL=redis://redis:6379
+      - AI_SERVICE_URL=http://ai-services:8000
+      - AI_INTERNAL_API_KEY=dev-internal-key
+      - JWT_ACCESS_SECRET=dev-access-secret-change-me
+      - JWT_REFRESH_SECRET=dev-refresh-secret-change-me
+    depends_on:
+      - mongodb
+      - redis
+      - ai-services
+
+  web:
+    build:
+      context: ..
+      dockerfile: apps/web/Dockerfile
+    container_name: psychoai-web
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+
+volumes:
+  mongo-data:
+  redis-data:

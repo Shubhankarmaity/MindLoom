@@ -1,0 +1,10 @@
+services:
+  backend:
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ../apps/backend/src:/app/apps/backend/src
+
+  web:
+    ports:
+      - "5173:80"
