@@ -10,6 +10,8 @@ import { CategorySelectionPage } from './features/assessment/CategorySelectionPa
 import { QuestionnaireSessionPage } from './features/assessment/QuestionnaireSessionPage';
 import { AssessmentResultsPage } from './features/assessment/AssessmentResultsPage';
 import { AssessmentHistoryPage } from './features/assessment/AssessmentHistoryPage';
+import { AIChatPage } from './features/ai/AIChatPage';
+import { AIConversationHistoryPage } from './features/ai/AIConversationHistoryPage';
 import { ProtectedRoute } from './components/common/ProtectedRoute';
 import { useAuthStore } from './stores/authStore';
 
@@ -136,6 +138,32 @@ export default function App() {
           element={
             <ProtectedRoute>
               <AssessmentHistoryPage />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Protected AI Routes */}
+        <Route
+          path="/ai/chat"
+          element={
+            <ProtectedRoute>
+              <AIChatPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/ai/chat/:conversationId"
+          element={
+            <ProtectedRoute>
+              <AIChatPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/ai/history"
+          element={
+            <ProtectedRoute>
+              <AIConversationHistoryPage />
             </ProtectedRoute>
           }
         />

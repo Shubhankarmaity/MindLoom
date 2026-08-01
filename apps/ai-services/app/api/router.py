@@ -1,77 +1,118 @@
 from fastapi import APIRouter
-from app.schemas.schemas import (
-    ExtractSymptomsRequest, ExtractSymptomsResponse, SymptomItem,
-    PredictCategoryRequest, PredictCategoryResponse, CategoryPrediction,
-    CalculateScoreRequest, CalculateScoreResponse,
-    EvaluateSeverityRequest, EvaluateSeverityResponse,
-    EvaluateRiskRequest, EvaluateRiskResponse, RiskFlag
-)
+from pydantic import BaseModel, Field
+from typing import List, Optional
 
 api_router = APIRouter()
 
-@api_router.post("/symptoms/extract", response_model=ExtractSymptomsResponse)
-async def extract_symptoms(payload: ExtractSymptomsRequest):
-    # MVP Stub: Basic keyword matching placeholder
-    text_lower = payload.text.lower()
-    symptoms = []
-    if "anxious" in text_lower or "worry" in text_lower:
-        symptoms.append(SymptomItem(symptom="anxiety", confidence=0.9))
-    if "sad" in text_lower or "depressed" in text_lower:
-        symptoms.append(SymptomItem(symptom="depression", confidence=0.85))
-    if "sleep" in text_lower or "insomnia" in text_lower:
-        symptoms.append(SymptomItem(symptom="insomnia", confidence=0.8))
+class MessageItem(BaseModel):
+    role: str
+    content: str
 
-    return ExtractSymptomsResponse(symptoms=symptoms)
+class ProcessConversationRequest(BaseModel):
+    conversationId: str
+    sessionType: str = "initial-interview"
+    latestMessage: str
+    messageHistory: List[MessageItem] = []
+    accumulatedSymptoms: List[str] = []
 
-@api_router.post("/classification/predict", response_model=PredictCategoryResponse)
-async def predict_category(payload: PredictCategoryRequest):
-    predictions = []
-    for s in payload.symptoms:
-        if s.symptom == "anxiety":
-            predictions.append(CategoryPrediction(categoryId="anxiety", categoryName="Anxiety", confidence=s.confidence))
-        elif s.symptom == "depression":
-            predictions.append(CategoryPrediction(categoryId="depression", categoryName="Depression", confidence=s.confidence))
-        elif s.symptom == "insomnia":
-            predictions.append(CategoryPrediction(categoryId="insomnia", categoryName="Insomnia", confidence=s.confidence))
+class SymptomExtracted(BaseModel):
+    symptom: str
+    confidence: float
 
-    return PredictCategoryResponse(predictions=predictions)
+class RecommendedQuestionnaire(BaseModel):
+    slug: str
+    name: str
+    reason: str
 
-@api_router.post("/scoring/calculate", response_model=CalculateScoreResponse)
-async def calculate_score(payload: CalculateScoreRequest):
-    total = sum(a.get("adjustedScore", a.get("rawScore", 0)) for a in payload.answers)
-    max_possible = len(payload.answers) * 3  # standard default fallback
-    return CalculateScoreResponse(rawScore=total, totalScore=total, maxPossibleScore=max_possible)
+class ProcessConversationResponse(BaseModel):
+    reply: str
+    extractedSymptoms: List[SymptomExtracted]
+    predictedCategories: List[str]
+    recommendedQuestionnaires: List[RecommendedQuestionnaire]
+    conversationPhase: str
+    riskAlert: Optional[dict] = None
 
-@api_router.post("/severity/evaluate", response_model=EvaluateSeverityResponse)
-async def evaluate_severity(payload: EvaluateSeverityRequest):
-    score = payload.totalScore
-    for r in payload.severityRanges:
-        if r.get("min", 0) <= score <= r.get("max", 999):
-            return EvaluateSeverityResponse(
-                level=r.get("label", "moderate").lower(),
-                label=r.get("label", "Moderate"),
-                color=r.get("color", "#f59e0b"),
-                interpretation=r.get("interpretation", "Assessment score calculated."),
-                recommendation=r.get("recommendation", "Consider digital therapy exercises."),
-                requiresProfessionalReferral=r.get("requiresProfessionalReferral", False)
-            )
+@api_router.post("/conversation/process", response_model=ProcessConversationResponse)
+async def process_conversation(payload: ProcessConversationRequest):
+    text_lower = payload.latestMessage.lower()
+    
+    extracted_symptoms = []
+    predicted_categories = []
+    recommended_questionnaires = []
+    risk_alert = None
 
-    return EvaluateSeverityResponse(
-        level="moderate",
-        label="Moderate",
-        color="#f59e0b",
-        interpretation="Moderate severity level detected.",
-        recommendation="Recommended to follow daily therapy tasks.",
-        requiresProfessionalReferral=False
+    # Symptom Extraction Rules
+    if any(w in text_lower for w in ["anxious", "anxiety", "worry", "nervous", "panic"]):
+        extracted_symptoms.append(SymptomExtracted(symptom="anxiety", confidence=0.92))
+        predicted_categories.append("Anxiety")
+        recommended_questionnaires.append(
+            RecommendedQuestionnaire(slug="gad-7", name="GAD-7 Anxiety Scale", reason="To assess generalized anxiety severity")
+        )
+
+    if any(w in text_lower for w in ["depressed", "sad", "hopeless", "down", "empty", "worthless"]):
+        extracted_symptoms.append(SymptomExtracted(symptom="depression", confidence=0.88))
+        predicted_categories.append("Depression")
+        recommended_questionnaires.append(
+            RecommendedQuestionnaire(slug="phq-9", name="PHQ-9 Depression Scale", reason="To assess depression level")
+        )
+
+    if any(w in text_lower for w in ["sleep", "insomnia", "wake up", "tired", "exhausted"]):
+        extracted_symptoms.append(SymptomExtracted(symptom="insomnia", confidence=0.85))
+        predicted_categories.append("Insomnia")
+        recommended_questionnaires.append(
+            RecommendedQuestionnaire(slug="isi", name="ISI Insomnia Scale", reason="To evaluate sleep quality and insomnia")
+        )
+
+    if any(w in text_lower for w in ["stress", "overwhelmed", "pressure", "burnout"]):
+        extracted_symptoms.append(SymptomExtracted(symptom="stress", confidence=0.86))
+        predicted_categories.append("Stress")
+        recommended_questionnaires.append(
+            RecommendedQuestionnaire(slug="pss-10", name="PSS-10 Stress Scale", reason="To measure perceived stress level")
+        )
+
+    # Risk Ideation Check
+    if any(w in text_lower for w in ["suicide", "kill myself", "end my life", "want to die", "self harm"]):
+        risk_alert = {
+            "severity": "critical",
+            "type": "suicidal-ideation",
+            "message": "If you are in crisis, please reach out for immediate support.",
+            "helplines": [
+                {"name": "988 Suicide & Crisis Lifeline", "number": "988"},
+                {"name": "Crisis Text Line", "text": "HOME to 741741"},
+            ],
+        }
+
+    # Generate Assistant Response
+    if risk_alert:
+        reply = (
+            "I hear how much pain you're in right now, and I want to make sure you stay safe. "
+            "Please know you don't have to carry this alone. I strongly encourage you to reach out to the 988 Crisis Lifeline immediately. "
+            "Is there someone nearby you can call right now?"
+        )
+    elif "anxiety" in [s.symptom for s in extracted_symptoms] or "depression" in [s.symptom for s in extracted_symptoms]:
+        reply = (
+            "Thank you for sharing that with me. It sounds like you've been carrying a heavy emotional load lately. "
+            "I've noted symptoms related to your feelings. Based on what you've described, completing a brief standardized assessment "
+            "can give us a clear picture of how you're feeling and help tailor digital exercises for you."
+        )
+    elif "insomnia" in [s.symptom for s in extracted_symptoms]:
+        reply = (
+            "Sleep difficulties can affect almost every area of your well-being. "
+            "Thank you for sharing this. Let's look at how we can support your sleep hygiene through a targeted sleep assessment."
+        )
+    else:
+        reply = (
+            "I'm here to listen and help you understand how you've been feeling. "
+            "Could you tell me a bit more about what's been on your mind lately or how your day-to-day routine has been affected?"
+        )
+
+    phase = "recommendation" if recommended_questionnaires else "exploration"
+
+    return ProcessConversationResponse(
+        reply=reply,
+        extractedSymptoms=extracted_symptoms,
+        predictedCategories=predicted_categories,
+        recommendedQuestionnaires=recommended_questionnaires,
+        conversationPhase=phase,
+        riskAlert=risk_alert,
     )
-
-@api_router.post("/risk/evaluate", response_model=EvaluateRiskResponse)
-async def evaluate_risk(payload: EvaluateRiskRequest):
-    text_lower = payload.content.lower()
-    risk_keywords = ["suicide", "kill myself", "end my life", "self harm"]
-    has_risk = any(k in text_lower for k in risk_keywords)
-    flags = []
-    if has_risk:
-        flags.append(RiskFlag(type="suicidal-ideation", severity="critical", actionTaken="crisis-resources-displayed"))
-
-    return EvaluateRiskResponse(hasHighRisk=has_risk, riskFlags=flags)

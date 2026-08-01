@@ -9,6 +9,7 @@ import { sendSuccess } from './shared';
 import { authRoutes } from './modules/auth';
 import { patientRoutes } from './modules/patient';
 import { assessmentRoutes } from './modules/assessment';
+import { aiRoutes } from './modules/ai';
 
 const app = express();
 
@@ -59,6 +60,7 @@ app.get('/health', (_req, res) => {
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/patient', patientRoutes);
 app.use('/api/v1/assessment', assessmentRoutes);
+app.use('/api/v1/ai', aiRoutes);
 
 // ──── 404 Handler ────
 app.use((_req, res) => {

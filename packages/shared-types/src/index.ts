@@ -292,9 +292,15 @@ export interface IConversationMessage {
 
 export interface IAIConversation {
   id: string;
+  patientId?: string;
   sessionType: 'initial-interview' | 'follow-up' | 'check-in' | 'crisis';
   status: 'active' | 'completed' | 'abandoned' | 'escalated';
   conversationPhase: ConversationPhase;
+  messages: IConversationMessage[];
+  extractedSymptoms?: Array<{ symptom: string; confidence: number }>;
+  predictedCategories?: Array<{ categoryName: string; confidence: number }>;
+  recommendedQuestionnaires?: Array<{ name: string; slug: string; reason: string }>;
+  riskFlags?: Array<{ type: string; severity: string; actionTaken?: string }>;
   messageCount: number;
   summary?: string;
   startedAt: string;
