@@ -1,18 +1,18 @@
+import { connectDatabase, disconnectDatabase } from './connection';
+import { seedCategories } from './seeds/categories.seed';
+import { seedQuestionnaires } from './seeds/questionnaires.seed';
 import { logger } from '../shared';
 
-/**
- * Seed runner — imports and executes all seed files.
- * Run via: npm run seed --workspace=apps/backend
- */
 async function runSeeds() {
-  logger.info('Starting database seeding...');
+  logger.info('Starting PsychoAI database seeding...');
 
-  // TODO: Import and run seed files as modules are implemented
-  // await seedCategories();
-  // await seedAdmin();
-  // await seedQuestionnaires();
+  await connectDatabase();
 
-  logger.info('Seeding complete.');
+  const categoryIdMap = await seedCategories();
+  await seedQuestionnaires(categoryIdMap);
+
+  logger.info('Database seeding completed successfully!');
+  await disconnectDatabase();
   process.exit(0);
 }
 

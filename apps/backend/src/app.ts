@@ -8,6 +8,7 @@ import { errorHandler } from './middleware';
 import { sendSuccess } from './shared';
 import { authRoutes } from './modules/auth';
 import { patientRoutes } from './modules/patient';
+import { assessmentRoutes } from './modules/assessment';
 
 const app = express();
 
@@ -57,6 +58,7 @@ app.get('/health', (_req, res) => {
 // ──── API Routes ────
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/patient', patientRoutes);
+app.use('/api/v1/assessment', assessmentRoutes);
 
 // ──── 404 Handler ────
 app.use((_req, res) => {

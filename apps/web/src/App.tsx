@@ -6,6 +6,10 @@ import { ForgotPasswordPage } from './features/auth/ForgotPasswordPage';
 import { ResetPasswordPage } from './features/auth/ResetPasswordPage';
 import { PatientDashboardPage } from './features/patient/PatientDashboardPage';
 import { ProfileManagementPage } from './features/patient/ProfileManagementPage';
+import { CategorySelectionPage } from './features/assessment/CategorySelectionPage';
+import { QuestionnaireSessionPage } from './features/assessment/QuestionnaireSessionPage';
+import { AssessmentResultsPage } from './features/assessment/AssessmentResultsPage';
+import { AssessmentHistoryPage } from './features/assessment/AssessmentHistoryPage';
 import { ProtectedRoute } from './components/common/ProtectedRoute';
 import { useAuthStore } from './stores/authStore';
 
@@ -98,6 +102,40 @@ export default function App() {
           element={
             <ProtectedRoute>
               <ProfileManagementPage />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Protected Assessment Routes */}
+        <Route
+          path="/assessment/categories"
+          element={
+            <ProtectedRoute>
+              <CategorySelectionPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/assessment/session/:sessionId"
+          element={
+            <ProtectedRoute>
+              <QuestionnaireSessionPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/assessment/results/:sessionId"
+          element={
+            <ProtectedRoute>
+              <AssessmentResultsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/assessment/history"
+          element={
+            <ProtectedRoute>
+              <AssessmentHistoryPage />
             </ProtectedRoute>
           }
         />
