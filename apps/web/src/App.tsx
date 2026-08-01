@@ -4,6 +4,8 @@ import { LoginPage } from './features/auth/LoginPage';
 import { RegisterPage } from './features/auth/RegisterPage';
 import { ForgotPasswordPage } from './features/auth/ForgotPasswordPage';
 import { ResetPasswordPage } from './features/auth/ResetPasswordPage';
+import { PatientDashboardPage } from './features/patient/PatientDashboardPage';
+import { ProfileManagementPage } from './features/patient/ProfileManagementPage';
 import { ProtectedRoute } from './components/common/ProtectedRoute';
 import { useAuthStore } from './stores/authStore';
 
@@ -48,47 +50,6 @@ function LandingPage() {
   );
 }
 
-function PatientDashboardPlaceholder() {
-  const { user, logout } = useAuthStore();
-
-  return (
-    <div className="min-h-screen bg-surface-50 p-8">
-      <div className="max-w-4xl mx-auto bg-white p-8 rounded-2xl shadow-sm border border-surface-200">
-        <div className="flex justify-between items-center mb-6">
-          <div>
-            <h1 className="text-2xl font-bold text-surface-800">
-              Welcome, {user?.firstName} {user?.lastName}!
-            </h1>
-            <p className="text-sm text-surface-500">Patient Dashboard</p>
-          </div>
-          <button onClick={logout} className="btn-secondary btn-sm">
-            Sign Out
-          </button>
-        </div>
-
-        <div className="bg-primary-50 border border-primary-200 rounded-xl p-4 text-primary-800 text-sm mb-6">
-          ✅ <strong>Authentication Module Verified!</strong> You are securely logged in with JWT authentication.
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="p-4 bg-surface-50 rounded-xl border border-surface-200">
-            <h3 className="font-semibold text-surface-700 text-sm">Account Email</h3>
-            <p className="text-surface-900 font-medium text-sm mt-1">{user?.email}</p>
-          </div>
-          <div className="p-4 bg-surface-50 rounded-xl border border-surface-200">
-            <h3 className="font-semibold text-surface-700 text-sm">Role</h3>
-            <span className="badge badge-primary mt-1">{user?.role}</span>
-          </div>
-          <div className="p-4 bg-surface-50 rounded-xl border border-surface-200">
-            <h3 className="font-semibold text-surface-700 text-sm">Account Status</h3>
-            <span className="badge badge-success mt-1">Active</span>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function NotFound() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-surface-50">
@@ -116,7 +77,7 @@ export default function App() {
         }}
       />
       <Routes>
-        {/* Public */}
+        {/* Public Routes */}
         <Route path="/" element={<LandingPage />} />
         <Route path="/auth/login" element={<LoginPage />} />
         <Route path="/auth/register" element={<RegisterPage />} />
@@ -128,7 +89,15 @@ export default function App() {
           path="/patient/dashboard"
           element={
             <ProtectedRoute>
-              <PatientDashboardPlaceholder />
+              <PatientDashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/patient/profile"
+          element={
+            <ProtectedRoute>
+              <ProfileManagementPage />
             </ProtectedRoute>
           }
         />
