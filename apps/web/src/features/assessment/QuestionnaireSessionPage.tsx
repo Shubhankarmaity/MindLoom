@@ -122,7 +122,7 @@ export const QuestionnaireSessionPage: React.FC = () => {
 
           {/* Options */}
           <div className="space-y-3">
-            {currentQuestion.options.map((opt, idx) => {
+            {currentQuestion.options.map((opt: any, idx: number) => {
               const isSelected = answers[currentQuestion.id] === idx;
               return (
                 <button

@@ -7,7 +7,7 @@ COPY packages/ ./packages/
 COPY apps/backend/ ./apps/backend/
 
 RUN npm install
-RUN npm run build --workspace=apps/backend
+RUN npm run build:backend
 
 FROM node:20-alpine AS runner
 
