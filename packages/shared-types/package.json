@@ -10,7 +10,8 @@
     ".": {
       "types": "./src/index.ts",
       "import": "./dist/esm/index.js",
-      "require": "./dist/cjs/index.js"
+      "require": "./dist/cjs/index.js",
+      "default": "./src/index.ts"
     }
   },
   "scripts": {
