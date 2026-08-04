@@ -4,7 +4,7 @@ import type {
   IApiResponse,
   IUser,
   ITokenPair,
-} from '@psychoai/shared-types';
+} from '@mindloom/shared-types';
 
 export interface RegisterPayload {
   firstName: string;

@@ -1,5 +1,5 @@
 import { api } from '../../services/api';
-import type { IApiResponse, IAIConversation } from '@psychoai/shared-types';
+import type { IApiResponse, IAIConversation } from '@mindloom/shared-types';
 
 export interface StreamEvent {
   type: 'token' | 'complete' | 'error';

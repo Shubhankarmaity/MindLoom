@@ -179,7 +179,6 @@ const AssessmentResultSchema = new Schema<IAssessmentResultDocument>(
   },
 );
 
-AssessmentResultSchema.index({ sessionId: 1 }, { unique: true });
 AssessmentResultSchema.index({ patientId: 1, categoryId: 1, createdAt: -1 });
 AssessmentResultSchema.index({ patientId: 1, createdAt: -1 });
 

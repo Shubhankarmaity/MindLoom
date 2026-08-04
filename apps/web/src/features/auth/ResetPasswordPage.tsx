@@ -5,7 +5,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import toast from 'react-hot-toast';
 import { authService } from './authService';
-import { PASSWORD_REGEX, PASSWORD_RULES } from '@psychoai/utils';
+import { PASSWORD_REGEX, PASSWORD_RULES } from '@mindloom/utils';
 
 const resetSchema = z
   .object({
@@ -59,7 +59,7 @@ export const ResetPasswordPage: React.FC = () => {
       <div className="w-full max-w-md bg-white rounded-2xl shadow-xl border border-surface-100 p-8 animate-fade-in">
         <div className="text-center mb-6">
           <Link to="/" className="inline-block mb-3">
-            <h1 className="text-3xl font-display font-bold text-gradient">PsychoAI</h1>
+            <h1 className="text-3xl font-display font-bold text-gradient">MindLoom</h1>
           </Link>
           <h2 className="text-2xl font-semibold text-surface-800">Set New Password</h2>
           <p className="text-sm text-surface-500 mt-1">Please enter your new password below.</p>

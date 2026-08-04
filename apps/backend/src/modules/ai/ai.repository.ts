@@ -5,7 +5,7 @@ export class AIRepository {
     const greetingMsg = {
       role: 'assistant',
       content:
-        "Hello, I'm your PsychoAI Assistant. I'm here to provide a safe, private space to discuss how you've been feeling lately. What's been on your mind?",
+        "Hello, I'm your MindLoom Assistant. I'm here to provide a safe, private space to discuss how you've been feeling lately. What's been on your mind?",
       timestamp: new Date(),
     };
 

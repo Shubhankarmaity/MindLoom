@@ -6,7 +6,7 @@ from app.api.router import api_router
 import time
 
 app = FastAPI(
-    title="PsychoAI - AI Services",
+    title="MindLoom - AI Services",
     description="AI microservices for psychological assessment and therapy",
     version="0.1.0",
     docs_url="/ai/docs" if settings.DEBUG else None,

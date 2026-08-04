@@ -17,7 +17,7 @@ import {
   AppError,
   logger,
 } from '../../shared';
-import { UserRole, IUser, ITokenPair } from '@psychoai/shared-types';
+import { UserRole, IUser, ITokenPair } from '@mindloom/shared-types';
 
 export class AuthService {
   constructor(private authRepo: AuthRepository = new AuthRepository()) {}
@@ -92,7 +92,7 @@ export class AuthService {
     }
 
     // Login successful
-    await this.authRepo.updateLastLogin(userDoc.id, ip);
+    await this.authRepo.updateLastLogin(userDoc.id, ip || '127.0.0.1');
     const tokens = await this.generateTokenPair(userDoc.id, userDoc.email, userDoc.role as UserRole);
 
     logger.info(`User logged in: ${userDoc.email}`);
@@ -104,28 +104,64 @@ export class AuthService {
   }
 
   /**
-   * Refresh JWT access token using a valid refresh token.
+   * Google OAuth Login / Seamless Sign-In
    */
-  async refreshToken(input: RefreshTokenInput): Promise<{ tokens: ITokenPair }> {
-    const tokenData = await this.authRepo.getRefreshToken(input.refreshToken);
-    if (!tokenData) {
-      throw new AuthenticationError('Invalid or expired refresh token', 'INVALID_REFRESH_TOKEN');
+  async googleLogin(payload: { email: string; firstName?: string; lastName?: string; googleId?: string }): Promise<{ user: IUser; tokens: ITokenPair }> {
+    if (!payload.email) {
+      throw new AppError(400, 'INVALID_PAYLOAD', 'Google email is required.');
     }
 
-    const userDoc = await this.authRepo.findById(tokenData.userId);
-    if (!userDoc || !userDoc.isActive) {
-      throw new AuthenticationError('User account not found or inactive', 'INVALID_REFRESH_TOKEN');
+    const defaultFirstName = payload.email.split('@')[0] || 'User';
+
+    let userDoc = await this.authRepo.findByEmail(payload.email);
+    if (!userDoc) {
+      userDoc = await this.authRepo.createUser({
+        email: payload.email,
+        passwordHash: 'OAUTH_EXTERNAL_GOOGLE_USER',
+        firstName: payload.firstName || defaultFirstName,
+        lastName: payload.lastName || '',
+        role: UserRole.PATIENT,
+      });
     }
 
-    // Token rotation: invalidate old refresh token, issue new pair
-    await this.authRepo.deleteRefreshToken(input.refreshToken);
-    const newTokens = await this.generateTokenPair(userDoc.id, userDoc.email, userDoc.role as UserRole);
+    const tokens = await this.generateTokenPair(userDoc.id, userDoc.email, userDoc.role as UserRole);
 
-    return { tokens: newTokens };
+    logger.info(`User authenticated via Google OAuth: ${userDoc.email}`);
+
+    return {
+      user: this.formatUser(userDoc),
+      tokens,
+    };
   }
 
   /**
-   * Log out user and revoke refresh token.
+   * Refresh access token using refresh token.
+   */
+  async refreshToken(input: RefreshTokenInput): Promise<{ tokens: ITokenPair }> {
+    const tokenDoc = await this.authRepo.getRefreshToken(input.refreshToken);
+    if (!tokenDoc) {
+      throw new AuthenticationError('Invalid or expired refresh token', 'INVALID_REFRESH_TOKEN');
+    }
+
+    if (tokenDoc.expiresAt < new Date()) {
+      await this.authRepo.deleteRefreshToken(input.refreshToken);
+      throw new AuthenticationError('Refresh token expired. Please log in again.', 'REFRESH_TOKEN_EXPIRED');
+    }
+
+    const userDoc = await this.authRepo.findById(tokenDoc.userId);
+    if (!userDoc || !userDoc.isActive) {
+      throw new AuthenticationError('User no longer exists or is inactive', 'USER_NOT_FOUND');
+    }
+
+    // Revoke old refresh token & issue a new pair (Rotation)
+    await this.authRepo.deleteRefreshToken(input.refreshToken);
+    const tokens = await this.generateTokenPair(userDoc.id, userDoc.email, userDoc.role as UserRole);
+
+    return { tokens };
+  }
+
+  /**
+   * Logout user by revoking refresh token.
    */
   async logout(refreshToken?: string): Promise<void> {
     if (refreshToken) {
@@ -134,46 +170,43 @@ export class AuthService {
   }
 
   /**
-   * Initiate forgot password flow.
+   * Request password reset email token.
    */
   async forgotPassword(input: ForgotPasswordInput): Promise<void> {
     const userDoc = await this.authRepo.findByEmail(input.email);
     if (!userDoc) {
-      // Return gracefully to prevent email enumeration
-      return;
+      return; // Silently return to prevent user enumeration
     }
 
     const resetToken = uuidv4();
-    const expiry = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+    const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+    await this.authRepo.saveResetToken(userDoc.id, resetToken, expiresAt);
 
-    await this.authRepo.saveResetToken(userDoc.id, resetToken, expiry);
-
-    // Log reset token for dev testing
-    logger.info(`Password reset requested for ${userDoc.email}. Token: ${resetToken}`);
+    logger.info(`Password reset requested for ${userDoc.email}`);
   }
 
   /**
-   * Complete password reset using token.
+   * Reset password using token.
    */
   async resetPassword(input: ResetPasswordInput): Promise<void> {
     const userDoc = await this.authRepo.findByResetToken(input.token);
     if (!userDoc) {
-      throw new AuthenticationError('Invalid or expired password reset token', 'INVALID_RESET_TOKEN');
+      throw new AppError(400, 'INVALID_RESET_TOKEN', 'Password reset token is invalid or expired.');
     }
 
-    const newPasswordHash = await bcrypt.hash(input.password, config.bcryptSaltRounds);
-    await this.authRepo.updatePassword(userDoc.id, newPasswordHash);
+    const passwordHash = await bcrypt.hash(input.password, config.bcryptSaltRounds);
+    await this.authRepo.updatePassword(userDoc.id, passwordHash);
 
-    logger.info(`Password successfully reset for ${userDoc.email}`);
+    logger.info(`Password successfully reset for user ${userDoc.id}`);
   }
 
   /**
-   * Get authenticated user profile.
+   * Fetch current user profile.
    */
   async getMe(userId: string): Promise<IUser> {
     const userDoc = await this.authRepo.findById(userId);
     if (!userDoc) {
-      throw new NotFoundError('User');
+      throw new NotFoundError('User not found');
     }
     return this.formatUser(userDoc);
   }

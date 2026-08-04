@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { aiService } from './aiService';
-import type { IAIConversation } from '@psychoai/shared-types';
+import type { IAIConversation } from '@mindloom/shared-types';
 
 export const AIConversationHistoryPage: React.FC = () => {
   const [conversations, setConversations] = useState<IAIConversation[]>([]);

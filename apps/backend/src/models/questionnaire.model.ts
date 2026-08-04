@@ -92,7 +92,6 @@ const QuestionnaireSchema = new Schema<IQuestionnaireDocument>(
 );
 
 QuestionnaireSchema.index({ categoryId: 1, isActive: 1 });
-QuestionnaireSchema.index({ slug: 1 }, { unique: true });
 QuestionnaireSchema.index({ abbreviation: 1 });
 
 export const Questionnaire = mongoose.model<IQuestionnaireDocument>(

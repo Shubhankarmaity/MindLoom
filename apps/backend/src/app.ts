@@ -10,6 +10,7 @@ import { authRoutes } from './modules/auth';
 import { patientRoutes } from './modules/patient';
 import { assessmentRoutes } from './modules/assessment';
 import { aiRoutes } from './modules/ai';
+import { neuroMindRoutes } from './routes/neuroMind.routes';
 
 const app = express();
 
@@ -17,7 +18,7 @@ const app = express();
 app.use(helmet());
 app.use(
   cors({
-    origin: config.corsOrigins,
+    origin: '*',
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Request-ID'],
@@ -51,7 +52,11 @@ if (config.isDev) {
   app.use(morgan('combined'));
 }
 
-// ──── Health Check ────
+// ──── Root Health Check ────
+app.get('/', (_req, res) => {
+  res.status(200).json({ status: 'ok', app: 'MindLoom API' });
+});
+
 app.get('/health', (_req, res) => {
   sendSuccess(res, { status: 'healthy', timestamp: new Date().toISOString() }, 'OK');
 });
@@ -61,6 +66,10 @@ app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/patient', patientRoutes);
 app.use('/api/v1/assessment', assessmentRoutes);
 app.use('/api/v1/ai', aiRoutes);
+
+// ──── MindLoom App Specific Routes ────
+app.use('/api', neuroMindRoutes);
+app.use('/api/v1', neuroMindRoutes);
 
 // ──── 404 Handler ────
 app.use((_req, res) => {

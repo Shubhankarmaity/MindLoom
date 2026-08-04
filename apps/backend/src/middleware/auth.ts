@@ -2,7 +2,7 @@ import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 import { config } from '../config';
 import { AuthenticationError, AuthorizationError } from '../shared';
-import { UserRole } from '@psychoai/shared-types';
+import { UserRole } from '@mindloom/shared-types';
 
 // Extend Express Request to include user payload
 declare global {

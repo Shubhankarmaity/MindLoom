@@ -1,8 +1,11 @@
 import React, { useEffect, useState, useRef } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { aiService } from './aiService';
-import type { IAIConversation } from '@psychoai/shared-types';
+import { Navbar } from '../../components/common/Navbar';
+import { BubbleBackground } from '../../components/common/BubbleBackground';
+import type { IAIConversation } from '@mindloom/shared-types';
 
 export const AIChatPage: React.FC = () => {
   const { conversationId } = useParams<{ conversationId?: string }>();
@@ -58,10 +61,7 @@ export const AIChatPage: React.FC = () => {
     const userText = inputMessage.trim();
     setInputMessage('');
 
-    // Append user message immediately
     setMessages((prev) => [...prev, { role: 'user', content: userText }]);
-
-    // Append assistant placeholder
     setMessages((prev) => [...prev, { role: 'assistant', content: '' }]);
     setIsStreaming(true);
 
@@ -102,157 +102,167 @@ export const AIChatPage: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-surface-50">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 border-4 border-primary-500 border-t-transparent rounded-full animate-spin"></div>
-          <p className="text-sm font-medium text-surface-500">Connecting to AI Assistant...</p>
-        </div>
+      <div style={{ minHeight: '100vh', backgroundColor: 'var(--bg-canvas)', color: 'var(--text-main)', display: 'flex', flexDirection: 'column' }}>
+        <Navbar />
+        <main style={{ flex: 1, maxWidth: '1000px', width: '100%', margin: '0 auto', padding: '40px 24px' }}>
+          <div style={{ width: '100%', height: '400px', backgroundColor: 'var(--bg-card)', borderRadius: '18px', animation: 'pulse 1.5s infinite' }} />
+        </main>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-surface-50 flex flex-col justify-between">
-      {/* Top Navbar */}
-      <nav className="bg-white border-b border-surface-200 sticky top-0 z-30">
-        <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
-          <Link to="/patient/dashboard" className="text-sm font-medium text-surface-600 hover:text-primary-600">
-            ← Back to Dashboard
-          </Link>
+    <div style={{ minHeight: '100vh', backgroundColor: 'var(--bg-canvas)', color: 'var(--text-main)', display: 'flex', flexDirection: 'column', position: 'relative' }}>
+      <BubbleBackground />
+      <Navbar />
 
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-green-500 animate-pulse" />
-            <h1 className="text-base font-bold text-surface-800">AI Psychological Interview</h1>
-          </div>
-
-          <Link to="/ai/history" className="text-sm font-medium text-primary-600 hover:underline">
-            Past Chats
-          </Link>
-        </div>
-      </nav>
-
-      {/* Main Container */}
-      <main className="max-w-4xl mx-auto w-full flex-1 flex flex-col p-4 space-y-6 overflow-y-auto">
-        {/* Risk / Crisis Banner if triggered */}
-        {riskAlert && (
-          <div className="bg-red-50 border-2 border-red-300 rounded-2xl p-6 text-red-900 space-y-3 animate-fade-in">
-            <div className="flex items-center gap-2 font-bold text-base text-red-700">
-              <span>🆘</span> Crisis Support Notice
-            </div>
-            <p className="text-xs leading-relaxed text-red-800">{riskAlert.message}</p>
-            <div className="flex flex-wrap gap-3 pt-2">
-              <a
-                href="tel:988"
-                className="btn-danger btn-sm text-xs font-bold inline-flex items-center gap-1"
-              >
-                📞 Call 988 Crisis Lifeline
-              </a>
-              <span className="text-xs text-red-600 font-medium self-center">
-                Text HOME to 741741 (Free 24/7 Support)
-              </span>
-            </div>
-          </div>
-        )}
-
-        {/* Extracted Symptoms Drawer Header */}
-        {symptoms.length > 0 && (
-          <div className="bg-white rounded-xl p-3 border border-surface-200 flex items-center gap-3 flex-wrap text-xs">
-            <span className="font-semibold text-surface-500">Identified Symptoms:</span>
-            {symptoms.map((s, idx) => (
-              <span key={idx} className="badge badge-primary uppercase tracking-wider text-[10px]">
-                {s.symptom}
-              </span>
-            ))}
-          </div>
-        )}
-
-        {/* Chat Message History */}
-        <div className="flex-1 space-y-4 py-4">
-          {messages.map((msg, index) => {
-            const isUser = msg.role === 'user';
-            return (
-              <div
-                key={index}
-                className={`flex gap-3 ${isUser ? 'justify-end' : 'justify-start'} animate-fade-in`}
-              >
-                {!isUser && (
-                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-primary-600 to-accent-500 text-white flex items-center justify-center font-bold text-xs shrink-0 shadow-xs">
-                    AI
-                  </div>
-                )}
-
-                <div
-                  className={`max-w-lg p-4 rounded-2xl text-sm leading-relaxed ${
-                    isUser
-                      ? 'bg-primary-600 text-white rounded-br-none shadow-sm'
-                      : 'bg-white text-surface-800 rounded-bl-none border border-surface-200 shadow-xs'
-                  }`}
-                >
-                  {msg.content ? (
-                    <p className="whitespace-pre-wrap">{msg.content}</p>
-                  ) : (
-                    <span className="flex items-center gap-1 text-surface-400">
-                      <span className="w-1.5 h-1.5 bg-surface-400 rounded-full animate-bounce" />
-                      <span className="w-1.5 h-1.5 bg-surface-400 rounded-full animate-bounce [animation-delay:0.2s]" />
-                      <span className="w-1.5 h-1.5 bg-surface-400 rounded-full animate-bounce [animation-delay:0.4s]" />
-                    </span>
-                  )}
-                </div>
-
-                {isUser && (
-                  <div className="w-8 h-8 rounded-full bg-surface-200 text-surface-700 flex items-center justify-center font-bold text-xs shrink-0">
-                    You
-                  </div>
-                )}
+      <main style={{ flex: 1, maxWidth: '1200px', width: '100%', margin: '0 auto', padding: '24px', display: 'flex', gap: '24px', flexWrap: 'wrap', position: 'relative', zIndex: 1 }}>
+        
+        {/* Chat Window Column */}
+        <div style={{ flex: '1 1 600px', display: 'flex', flexDirection: 'column', height: 'calc(100vh - 120px)', minHeight: '550px' }}>
+          
+          {/* Chat Header */}
+          <div className="card-minimal" style={{ padding: '16px 24px', borderRadius: '16px 16px 0 0', borderBottom: 'none', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <div style={{ width: '36px', height: '36px', borderRadius: '10px', background: 'linear-gradient(135deg, #6366f1, #a855f7)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontWeight: 700 }}>
+                Ψ
               </div>
-            );
-          })}
-          <div ref={messagesEndRef} />
-        </div>
-
-        {/* Recommended Questionnaires Embedded Cards */}
-        {recommendations.length > 0 && (
-          <div className="bg-primary-50 border border-primary-200 rounded-2xl p-5 space-y-3">
-            <h4 className="font-bold text-xs uppercase tracking-wider text-primary-800">
-              Recommended Standardized Assessments
-            </h4>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {recommendations.map((rec, idx) => (
-                <div key={idx} className="bg-white p-4 rounded-xl border border-primary-100 flex justify-between items-center shadow-xs">
-                  <div>
-                    <h5 className="font-bold text-sm text-surface-800">{rec.name}</h5>
-                    <p className="text-xs text-surface-500">{rec.reason}</p>
-                  </div>
-                  <Link to="/assessment/categories" className="btn-primary btn-sm whitespace-nowrap">
-                    Take Scale
-                  </Link>
-                </div>
-              ))}
+              <div>
+                <h2 style={{ fontSize: '1.05rem', fontWeight: 700, margin: 0, color: 'var(--text-main)' }}>AI Therapeutic Assistant</h2>
+                <span style={{ fontSize: '0.75rem', color: '#10b981', display: 'flex', alignItems: 'center', gap: '4px' }}>
+                  <span style={{ width: '6px', height: '6px', borderRadius: '50%', backgroundColor: '#10b981' }} /> Real-time SSE Stream Active
+                </span>
+              </div>
             </div>
           </div>
-        )}
-      </main>
 
-      {/* Message Input Footer */}
-      <footer className="bg-white border-t border-surface-200 p-4 sticky bottom-0 z-30">
-        <form onSubmit={handleSendMessage} className="max-w-4xl mx-auto flex gap-3">
-          <input
-            type="text"
-            placeholder="Type how you are feeling..."
-            value={inputMessage}
-            onChange={(e) => setInputMessage(e.target.value)}
-            disabled={isStreaming}
-            className="input flex-1"
-          />
-          <button
-            type="submit"
-            disabled={!inputMessage.trim() || isStreaming}
-            className="btn-primary px-6"
+          {/* Messages Container */}
+          <div
+            className="card-minimal"
+            style={{
+              flex: 1,
+              borderRadius: 0,
+              overflowY: 'auto',
+              padding: '24px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '16px',
+            }}
           >
-            {isStreaming ? 'Thinking...' : 'Send'}
-          </button>
-        </form>
-      </footer>
+            {/* Crisis Alert Banner if triggered */}
+            {riskAlert && (
+              <div className="badge-danger" style={{ padding: '12px 16px', borderRadius: '12px', fontSize: '0.85rem', lineHeight: 1.5, display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                <strong style={{ fontSize: '0.9rem' }}>⚠️ 988 Crisis Safety Protocol Activated</strong>
+                <span>{riskAlert.message || 'If you are in distress, please call or text 988 immediately.'}</span>
+              </div>
+            )}
+
+            {messages.map((msg, idx) => {
+              const isUser = msg.role === 'user';
+              return (
+                <motion.div
+                  key={idx}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.25 }}
+                  style={{
+                    display: 'flex',
+                    justifyContent: isUser ? 'flex-end' : 'flex-start',
+                  }}
+                >
+                  <div
+                    style={{
+                      maxWidth: '80%',
+                      padding: '14px 18px',
+                      borderRadius: isUser ? '18px 18px 4px 18px' : '18px 18px 18px 4px',
+                      backgroundColor: isUser ? '#6366f1' : 'var(--bg-subcard)',
+                      color: isUser ? '#ffffff' : 'var(--text-main)',
+                      border: isUser ? 'none' : '1px solid var(--border-color)',
+                      fontSize: '0.925rem',
+                      lineHeight: 1.5,
+                      whiteSpace: 'pre-wrap',
+                    }}
+                  >
+                    {msg.content || (isStreaming && idx === messages.length - 1 ? 'Typing response...' : '')}
+                  </div>
+                </motion.div>
+              );
+            })}
+            <div ref={messagesEndRef} />
+          </div>
+
+          {/* Chat Input Form */}
+          <form
+            onSubmit={handleSendMessage}
+            className="card-minimal"
+            style={{ padding: '16px 20px', borderRadius: '0 0 16px 16px', borderTop: 'none', display: 'flex', gap: '12px' }}
+          >
+            <input
+              type="text"
+              value={inputMessage}
+              onChange={(e) => setInputMessage(e.target.value)}
+              placeholder="Describe how you are feeling or share your symptoms..."
+              disabled={isStreaming}
+              className="input-minimal"
+              style={{ flex: 1 }}
+            />
+            <button
+              type="submit"
+              disabled={isStreaming || !inputMessage.trim()}
+              className="btn-primary"
+              style={{ height: '44px', padding: '0 20px' }}
+            >
+              {isStreaming ? 'Sending...' : 'Send'}
+            </button>
+          </form>
+
+        </div>
+
+        {/* Sidebar Column: Symptoms & Recommendations */}
+        <div style={{ flex: '1 1 300px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+          
+          <div className="card-minimal">
+            <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-main)', margin: '0 0 12px 0' }}>
+              Extracted Symptoms
+            </h3>
+            {symptoms.length === 0 ? (
+              <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', margin: 0 }}>
+                Symptoms will be automatically identified as you chat.
+              </p>
+            ) : (
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
+                {symptoms.map((s, i) => (
+                  <span key={i} className="badge-minimal badge-indigo">
+                    {s.symptom} ({Math.round(s.confidence * 100)}%)
+                  </span>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="card-minimal">
+            <h3 style={{ fontSize: '1rem', fontWeight: 700, color: 'var(--text-main)', margin: '0 0 12px 0' }}>
+              Recommended Assessments
+            </h3>
+            {recommendations.length === 0 ? (
+              <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', margin: 0 }}>
+                Screening recommendations will appear based on symptom analysis.
+              </p>
+            ) : (
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                {recommendations.map((rec, i) => (
+                  <div key={i} style={{ padding: '10px 12px', borderRadius: '10px', backgroundColor: 'var(--bg-subcard)', border: '1px solid var(--border-color)' }}>
+                    <div style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--text-main)' }}>{rec.name}</div>
+                    <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{rec.reason}</div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+        </div>
+
+      </main>
     </div>
   );
 };

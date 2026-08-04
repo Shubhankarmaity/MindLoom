@@ -48,13 +48,13 @@ export const ConsentModal: React.FC<ConsentModalProps> = ({ isOpen, onConsentSuc
 
         <div className="bg-surface-50 p-4 rounded-xl text-xs text-surface-600 space-y-2.5 max-h-52 overflow-y-auto leading-relaxed border border-surface-200">
           <p>
-            <strong>1. Purpose of Platform:</strong> PsychoAI provides AI-assisted psychological self-assessment, standardized score calculations, and structured daily therapeutic exercises.
+            <strong>1. Purpose of Platform:</strong> MindLoom provides AI-assisted psychological self-assessment, standardized score calculations, and structured daily therapeutic exercises.
           </p>
           <p>
-            <strong>2. Not a Substitute for Professional Care:</strong> PsychoAI is an assistant tool. It does <em>not</em> independently diagnose mental disorders or replace licensed psychologists, psychiatrists, or medical professionals.
+            <strong>2. Not a Substitute for Professional Care:</strong> MindLoom is an assistant tool. It does <em>not</em> independently diagnose mental disorders or replace licensed psychologists, psychiatrists, or medical professionals.
           </p>
           <p>
-            <strong>3. Emergency Boundaries:</strong> If you are experiencing a crisis, severe distress, or thoughts of self-harm, please contact emergency services (988 Crisis Lifeline) immediately. PsychoAI is not a emergency intervention service.
+            <strong>3. Emergency Boundaries:</strong> If you are experiencing a crisis, severe distress, or thoughts of self-harm, please contact emergency services (988 Crisis Lifeline) immediately. MindLoom is not an emergency intervention service.
           </p>
           <p>
             <strong>4. Data Privacy:</strong> Your responses and assessment scores are stored securely and privately in accordance with healthcare data protection standards.

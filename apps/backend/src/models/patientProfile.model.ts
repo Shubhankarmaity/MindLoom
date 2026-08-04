@@ -103,8 +103,6 @@ const PatientProfileSchema = new Schema<IPatientProfileDocument>(
   },
 );
 
-PatientProfileSchema.index({ userId: 1 }, { unique: true });
-
 export const PatientProfile = mongoose.model<IPatientProfileDocument>(
   'PatientProfile',
   PatientProfileSchema,

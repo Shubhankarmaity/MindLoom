@@ -2,7 +2,7 @@ import React, { useEffect } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '../../stores/authStore';
 import { authService } from '../../features/auth/authService';
-import { UserRole } from '@psychoai/shared-types';
+import { UserRole } from '@mindloom/shared-types';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;

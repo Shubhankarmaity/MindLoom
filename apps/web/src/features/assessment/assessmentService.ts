@@ -1,5 +1,5 @@
 import { api } from '../../services/api';
-import type { IApiResponse, IPsychologyCategory, IQuestionnaire, IQuestion } from '@psychoai/shared-types';
+import type { IApiResponse, IPsychologyCategory, IQuestionnaire, IQuestion } from '@mindloom/shared-types';
 
 export interface StartSessionResponse {
   session: {

@@ -1,7 +1,7 @@
 import { AssessmentRepository } from './assessment.repository';
 import { StartSessionInput, SubmitAnswersInput } from './assessment.validation';
 import { NotFoundError, AppError, logger } from '../../shared';
-import { percentage } from '@psychoai/utils';
+import { percentage } from '@mindloom/utils';
 
 export class AssessmentService {
   constructor(private assessmentRepo: AssessmentRepository = new AssessmentRepository()) {}

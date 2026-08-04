@@ -64,7 +64,6 @@ const UserSchema = new Schema<IUserDocument>(
   },
 );
 
-UserSchema.index({ email: 1 }, { unique: true });
 UserSchema.index({ role: 1, isActive: 1 });
 UserSchema.index({ createdAt: -1 });
 

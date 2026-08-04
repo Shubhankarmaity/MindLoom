@@ -34,3 +34,12 @@ export type {
   IEmergencyAlertDocument,
   IAuditLogDocument,
 } from './system.model';
+
+export { Mood } from './mood.model';
+export type { IMoodDocument } from './mood.model';
+
+export { ChatMessage } from './chatMessage.model';
+export type { IChatMessageDocument } from './chatMessage.model';
+
+export { AssessmentSimple } from './assessmentSimple.model';
+export type { IAssessmentSimpleDocument } from './assessmentSimple.model';

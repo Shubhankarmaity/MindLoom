@@ -4,7 +4,7 @@ import { seedQuestionnaires } from './seeds/questionnaires.seed';
 import { logger } from '../shared';
 
 async function runSeeds() {
-  logger.info('Starting PsychoAI database seeding...');
+  logger.info('Starting MindLoom database seeding...');
 
   await connectDatabase();
 

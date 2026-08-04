@@ -1,5 +1,5 @@
 import { Response } from 'express';
-import type { IPaginationMeta } from '@psychoai/shared-types';
+import type { IPaginationMeta } from '@mindloom/shared-types';
 
 /**
  * Send a success response with the standard envelope.

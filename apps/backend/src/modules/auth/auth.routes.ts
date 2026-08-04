@@ -15,6 +15,7 @@ const controller = new AuthController();
 // ──── Public Endpoints ────
 router.post('/register', validate(registerSchema), controller.register);
 router.post('/login', validate(loginSchema), controller.login);
+router.post('/google', controller.googleAuth);
 router.post('/refresh', validate(refreshTokenSchema), controller.refreshToken);
 router.post('/forgot-password', validate(forgotPasswordSchema), controller.forgotPassword);
 router.post('/reset-password', validate(resetPasswordSchema), controller.resetPassword);

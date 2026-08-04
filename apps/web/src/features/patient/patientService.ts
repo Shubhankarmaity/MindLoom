@@ -1,5 +1,5 @@
 import { api } from '../../services/api';
-import type { IPatientProfile, IApiResponse } from '@psychoai/shared-types';
+import type { IPatientProfile, IApiResponse } from '@mindloom/shared-types';
 
 export interface DashboardData {
   greeting: string;

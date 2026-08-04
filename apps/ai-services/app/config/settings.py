@@ -6,7 +6,7 @@ class Settings(BaseSettings):
     """Application settings loaded from environment variables."""
 
     # App
-    APP_NAME: str = "PsychoAI AI Services"
+    APP_NAME: str = "MindLoom AI Services"
     DEBUG: bool = True
 
     # Security

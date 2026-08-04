@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { AuthService } from './auth.service';
-import { UserRole } from '@psychoai/shared-types';
+import { UserRole } from '@mindloom/shared-types';
 
 describe('AuthService', () => {
   let authService: AuthService;

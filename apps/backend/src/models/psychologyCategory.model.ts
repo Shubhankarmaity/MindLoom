@@ -55,7 +55,6 @@ const PsychologyCategorySchema = new Schema<IPsychologyCategoryDocument>(
   },
 );
 
-PsychologyCategorySchema.index({ slug: 1 }, { unique: true });
 PsychologyCategorySchema.index({ isActive: 1, displayOrder: 1 });
 
 export const PsychologyCategory = mongoose.model<IPsychologyCategoryDocument>(

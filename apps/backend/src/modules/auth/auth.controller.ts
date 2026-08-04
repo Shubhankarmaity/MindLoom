@@ -24,6 +24,15 @@ export class AuthController {
     }
   };
 
+  googleAuth = async (req: Request, res: Response, next: NextFunction) => {
+    try {
+      const result = await this.authService.googleLogin(req.body);
+      return sendSuccess(res, result, 'Google authentication successful');
+    } catch (error) {
+      next(error);
+    }
+  };
+
   refreshToken = async (req: Request, res: Response, next: NextFunction) => {
     try {
       const result = await this.authService.refreshToken(req.body);

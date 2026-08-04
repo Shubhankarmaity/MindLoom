@@ -89,6 +89,7 @@ const ReportSchema = new Schema<IReportDocument>(
     shareToken: { type: String, unique: true, sparse: true },
     shareExpiresAt: { type: Date },
     isShared: { type: Boolean, default: false },
+    patientIdIndex: { type: Schema.Types.ObjectId },
   },
   {
     timestamps: true,
@@ -104,7 +105,6 @@ const ReportSchema = new Schema<IReportDocument>(
 );
 
 ReportSchema.index({ patientId: 1, type: 1, createdAt: -1 });
-ReportSchema.index({ shareToken: 1 }, { unique: true, sparse: true });
 
 export const Report = mongoose.model<IReportDocument>('Report', ReportSchema);
 
@@ -198,9 +198,5 @@ const AuditLogSchema = new Schema<IAuditLogDocument>(
   },
   { timestamps: false },
 );
-
-AuditLogSchema.index({ userId: 1, timestamp: -1 });
-AuditLogSchema.index({ action: 1, timestamp: -1 });
-AuditLogSchema.index({ resource: 1, resourceId: 1, timestamp: -1 });
 
 export const AuditLog = mongoose.model<IAuditLogDocument>('AuditLog', AuditLogSchema);

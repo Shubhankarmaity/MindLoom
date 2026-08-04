@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { IUser } from '@psychoai/shared-types';
+import type { IUser } from '@mindloom/shared-types';
 
 interface AuthState {
   user: IUser | null;

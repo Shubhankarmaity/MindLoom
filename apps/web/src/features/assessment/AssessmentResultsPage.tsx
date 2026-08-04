@@ -136,7 +136,7 @@ export const AssessmentResultsPage: React.FC = () => {
               <span>⚠️</span> Professional Consultation Recommended
             </h4>
             <p className="text-xs leading-relaxed text-amber-800">
-              Your assessment score indicates moderate-to-severe symptoms. While PsychoAI provides structured daily exercises, we strongly recommend consulting a licensed psychologist or medical doctor for formal clinical support.
+              Your assessment score indicates moderate-to-severe symptoms. While MindLoom provides structured daily exercises, we strongly recommend consulting a licensed psychologist or medical doctor for formal clinical support.
             </p>
           </div>
         )}

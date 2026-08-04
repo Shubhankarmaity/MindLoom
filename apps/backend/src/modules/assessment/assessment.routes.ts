@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { AssessmentController } from './assessment.controller';
 import { validate, authenticate, authorize } from '../../middleware';
-import { UserRole } from '@psychoai/shared-types';
+import { UserRole } from '@mindloom/shared-types';
 import { startSessionSchema, submitAnswersSchema } from './assessment.validation';
 
 const router = Router();

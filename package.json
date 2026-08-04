@@ -1,16 +1,17 @@
 {
-  "name": "psychoai",
+  "name": "mindloom",
   "version": "0.1.0",
   "private": true,
-  "description": "PsychoAI — AI-Assisted Psychological Assessment and Digital Therapy Platform",
+  "description": "MindLoom — AI-Assisted Psychological Assessment and Digital Therapy Platform",
   "workspaces": [
     "apps/*",
     "packages/*"
   ],
   "scripts": {
-    "dev:web": "npm run dev --workspace=apps/web",
-    "dev:backend": "npm run dev --workspace=apps/backend",
-    "dev:ai": "cd apps/ai-services && uvicorn app.main:app --reload --port 8000",
+    "dev": "npx concurrently -k -n BACKEND,WEB,AI -c cyan,magenta,yellow \"npm run dev:backend\" \"npm run dev:web\" \"npm run dev:ai\"",
+    "dev:web": "powershell -Command \"cd apps/web; npx vite\"",
+    "dev:backend": "powershell -Command \"cd apps/backend; npx tsx watch src/server.ts\"",
+    "dev:ai": "powershell -Command \"cd apps/ai-services; .\\venv\\Scripts\\uvicorn app.main:app --reload --port 8000\"",
     "build:web": "npm run build --workspace=apps/web",
     "build:backend": "npm run build --workspace=apps/backend",
     "lint": "npm run lint --workspaces --if-present",
@@ -22,7 +23,8 @@
     "seed": "npm run seed --workspace=apps/backend",
     "docker:dev": "docker compose -f docker/docker-compose.yml -f docker/docker-compose.dev.yml up --build",
     "docker:down": "docker compose -f docker/docker-compose.yml -f docker/docker-compose.dev.yml down",
-    "clean": "npm run clean --workspaces --if-present"
+    "docker:prune": "docker system prune -a --volumes -f",
+    "clean:storage": "powershell -Command \"Get-ChildItem -Path . -Include 'node_modules','.vite','dist','.pycache','*.log' -Recurse -Force | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue\""
   },
   "engines": {
     "node": ">=20.0.0",

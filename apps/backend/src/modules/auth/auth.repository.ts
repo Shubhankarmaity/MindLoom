@@ -1,5 +1,5 @@
 import { User, IUserDocument, PatientProfile } from '../../models';
-import { UserRole } from '@psychoai/shared-types';
+import { UserRole } from '@mindloom/shared-types';
 
 // In-memory refresh token store as Redis fallback for MVP
 const refreshTokenStore = new Map<string, { userId: string; expiresAt: Date }>();

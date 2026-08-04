@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { PASSWORD_REGEX, PASSWORD_RULES } from '@psychoai/utils';
+import { PASSWORD_REGEX, PASSWORD_RULES } from '@mindloom/utils';
 
 export const registerSchema = z
   .object({

@@ -3,8 +3,8 @@ import { PatientRepository } from './patient.repository';
 import { UpdateProfileInput, RecordConsentInput, DeleteAccountInput } from './patient.validation';
 import { User } from '../../models';
 import { NotFoundError, AppError, logger } from '../../shared';
-import { getGreeting } from '@psychoai/utils';
-import type { IPatientProfile } from '@psychoai/shared-types';
+import { getGreeting } from '@mindloom/utils';
+import type { IPatientProfile } from '@mindloom/shared-types';
 
 export class PatientService {
   constructor(private patientRepo: PatientRepository = new PatientRepository()) {}

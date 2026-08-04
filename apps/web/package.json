@@ -1,9 +1,9 @@
 {
-  "name": "@psychoai/web",
+  "name": "@mindloom/web",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "PsychoAI Web Application",
+  "description": "MindLoom Web Application",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -14,8 +14,8 @@
     "clean": "rimraf dist"
   },
   "dependencies": {
-    "@psychoai/shared-types": "*",
-    "@psychoai/utils": "*",
+    "@mindloom/shared-types": "*",
+    "@mindloom/utils": "*",
     "axios": "^1.7.0",
     "framer-motion": "^11.11.0",
     "react": "^18.3.0",

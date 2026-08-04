@@ -1,18 +1,18 @@
 services:
   mongodb:
     image: mongo:7.0
-    container_name: psychoai-mongodb
+    container_name: mindloom-mongodb
     restart: unless-stopped
     ports:
       - "27017:27017"
     environment:
-      MONGO_INITDB_DATABASE: psychoai
+      MONGO_INITDB_DATABASE: mindloom
     volumes:
       - mongo-data:/data/db
 
   redis:
     image: redis:7.2-alpine
-    container_name: psychoai-redis
+    container_name: mindloom-redis
     restart: unless-stopped
     ports:
       - "6379:6379"
@@ -23,7 +23,7 @@ services:
     build:
       context: ../apps/ai-services
       dockerfile: Dockerfile
-    container_name: psychoai-ai-services
+    container_name: mindloom-ai-services
     restart: unless-stopped
     ports:
       - "8000:8000"
@@ -36,14 +36,14 @@ services:
     build:
       context: ..
       dockerfile: apps/backend/Dockerfile
-    container_name: psychoai-backend
+    container_name: mindloom-backend
     restart: unless-stopped
     ports:
       - "5000:5000"
     environment:
       - NODE_ENV=production
       - PORT=5000
-      - MONGODB_URI=mongodb://mongodb:27017/psychoai
+      - MONGODB_URI=mongodb://mongodb:27017/mindloom
       - REDIS_URL=redis://redis:6379
       - AI_SERVICE_URL=http://ai-services:8000
       - AI_INTERNAL_API_KEY=dev-internal-key
@@ -58,7 +58,7 @@ services:
     build:
       context: ..
       dockerfile: apps/web/Dockerfile
-    container_name: psychoai-web
+    container_name: mindloom-web
     restart: unless-stopped
     ports:
       - "80:80"

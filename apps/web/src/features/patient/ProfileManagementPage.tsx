@@ -1,20 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
+import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { patientService } from './patientService';
 import { useAuthStore } from '../../stores/authStore';
-import type { IPatientProfile } from '@psychoai/shared-types';
+import { Navbar } from '../../components/common/Navbar';
+import type { IPatientProfile } from '@mindloom/shared-types';
 
 export const ProfileManagementPage: React.FC = () => {
-  const { user, logout } = useAuthStore();
-  const [activeTab, setActiveTab] = useState<'personal' | 'medical' | 'emergency' | 'preferences'>('personal');
+  const { user } = useAuthStore();
+  const [activeTab, setActiveTab] = useState<'personal' | 'emergency' | 'preferences'>('personal');
   const [profile, setProfile] = useState<IPatientProfile | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
-  const [deletePassword, setDeletePassword] = useState('');
-  const [deleteReason, setDeleteReason] = useState('');
-  const [deleteConfirmation, setDeleteConfirmation] = useState('');
 
   const { register, handleSubmit, reset } = useForm<Partial<IPatientProfile>>();
 
@@ -46,278 +44,140 @@ export const ProfileManagementPage: React.FC = () => {
     }
   };
 
-  const handleDeleteAccount = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (deleteConfirmation !== 'DELETE MY ACCOUNT') {
-      toast.error('Please type "DELETE MY ACCOUNT" exactly to confirm.');
-      return;
-    }
-    try {
-      const msg = await patientService.deleteAccount(deletePassword, deleteReason);
-      toast.success(msg);
-      logout();
-    } catch (err: any) {
-      toast.error(err.response?.data?.error?.message || 'Failed to request account deletion.');
-    }
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: { opacity: 1, transition: { staggerChildren: 0.1 } },
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 15 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.16, 1, 0.3, 1] } },
   };
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-surface-50">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 border-4 border-primary-500 border-t-transparent rounded-full animate-spin"></div>
-          <p className="text-sm font-medium text-surface-500">Loading your profile...</p>
-        </div>
+      <div style={{ minHeight: '100vh', backgroundColor: 'var(--bg-canvas)', color: 'var(--text-main)', display: 'flex', flexDirection: 'column' }}>
+        <Navbar />
+        <main style={{ flex: 1, maxWidth: '900px', width: '100%', margin: '0 auto', padding: '40px 24px' }}>
+          <div style={{ width: '100%', height: '140px', backgroundColor: 'var(--bg-card)', borderRadius: '18px', animation: 'pulse 1.5s infinite' }} />
+        </main>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-surface-50">
-      {/* Top Navbar */}
-      <nav className="bg-white border-b border-surface-200 sticky top-0 z-30">
-        <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
-          <Link to="/patient/dashboard" className="flex items-center gap-2 text-sm font-medium text-surface-600 hover:text-primary-600">
-            ← Back to Dashboard
-          </Link>
-          <h1 className="text-lg font-bold text-surface-800">Profile Settings</h1>
-          <button onClick={logout} className="btn-ghost btn-sm">Sign Out</button>
-        </div>
-      </nav>
+    <div style={{ minHeight: '100vh', backgroundColor: 'var(--bg-canvas)', color: 'var(--text-main)', display: 'flex', flexDirection: 'column' }}>
+      <Navbar />
 
-      {/* Main Content */}
-      <main className="max-w-4xl mx-auto px-4 py-8 space-y-6">
-        {/* Profile Completeness Card */}
-        <div className="bg-white rounded-2xl p-6 shadow-sm border border-surface-200 space-y-3">
-          <div className="flex justify-between items-center">
-            <div>
-              <h2 className="text-base font-bold text-surface-800">
-                {user?.firstName} {user?.lastName}
-              </h2>
-              <p className="text-xs text-surface-500">{user?.email}</p>
-            </div>
-            <div className="text-right">
-              <span className="text-xs font-semibold text-surface-500">Completeness</span>
-              <p className="text-2xl font-bold text-primary-600">
-                {profile?.profileCompleteness || 15}%
-              </p>
-            </div>
-          </div>
-          <div className="h-2 w-full bg-surface-100 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-primary-600 transition-all duration-500"
-              style={{ width: `${profile?.profileCompleteness || 15}%` }}
-            />
-          </div>
-        </div>
-
-        {/* Tab Navigation */}
-        <div className="flex border-b border-surface-200 gap-4 overflow-x-auto">
-          {[
-            { id: 'personal', label: 'Personal Info' },
-            { id: 'medical', label: 'Medical Background' },
-            { id: 'emergency', label: 'Emergency Contact' },
-            { id: 'preferences', label: 'Preferences & Account' },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              onClick={() => setActiveTab(tab.id as any)}
-              className={`pb-3 px-1 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
-                activeTab === tab.id
-                  ? 'border-primary-600 text-primary-600'
-                  : 'border-transparent text-surface-500 hover:text-surface-800'
-              }`}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Form */}
-        <form onSubmit={handleSubmit(onSubmit)} className="bg-white rounded-2xl p-6 shadow-sm border border-surface-200 space-y-6">
-          {/* Tab 1: Personal Info */}
-          {activeTab === 'personal' && (
-            <div className="space-y-4">
-              <h3 className="text-base font-semibold text-surface-800">Personal Information</h3>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="label" htmlFor="dateOfBirth">Date of Birth</label>
-                  <input id="dateOfBirth" type="date" className="input" {...register('dateOfBirth')} />
-                </div>
-
-                <div>
-                  <label className="label" htmlFor="gender">Gender</label>
-                  <select id="gender" className="input" {...register('gender')}>
-                    <option value="">Select Gender</option>
-                    <option value="female">Female</option>
-                    <option value="male">Male</option>
-                    <option value="non-binary">Non-Binary</option>
-                    <option value="prefer-not-to-say">Prefer Not to Say</option>
-                    <option value="other">Other</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="label" htmlFor="phone">Phone Number</label>
-                  <input id="phone" type="tel" placeholder="+91-9876543210" className="input" {...register('phone')} />
-                </div>
-
-                <div>
-                  <label className="label" htmlFor="occupation">Occupation</label>
-                  <input id="occupation" type="text" placeholder="Student, Manager..." className="input" {...register('occupation')} />
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Tab 2: Medical Background */}
-          {activeTab === 'medical' && (
-            <div className="space-y-4">
-              <h3 className="text-base font-semibold text-surface-800">Medical Background</h3>
-              <p className="text-xs text-surface-500">
-                Optional background context to tailor your assessment results.
-              </p>
-
+      <main style={{ flex: 1, maxWidth: '900px', width: '100%', margin: '0 auto', padding: '40px 24px 80px 24px' }}>
+        <motion.div variants={containerVariants} initial="hidden" animate="visible" style={{ display: 'flex', flexDirection: 'column', gap: '24px' }}>
+          
+          {/* Completeness Card */}
+          <motion.div variants={itemVariants} className="card-minimal">
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
               <div>
-                <label className="label" htmlFor="therapistName">Current Therapist / Counselor Name (Optional)</label>
-                <input id="therapistName" type="text" placeholder="Dr. Jane Smith" className="input" {...register('medicalHistory.therapistName')} />
+                <h1 style={{ fontSize: '1.5rem', fontWeight: 800, color: 'var(--text-main)', margin: '0 0 2px 0' }}>
+                  {user?.firstName} {user?.lastName}
+                </h1>
+                <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', margin: 0 }}>{user?.email}</p>
               </div>
-
-              <div>
-                <label className="label" htmlFor="notes">Additional Background Notes</label>
-                <textarea
-                  id="notes"
-                  rows={4}
-                  placeholder="Any previous therapy experience, stress factors, or context..."
-                  className="input"
-                  {...register('medicalHistory.notes')}
-                />
+              <div style={{ textAlign: 'right' }}>
+                <span className="badge-minimal badge-indigo">
+                  Profile {profile?.profileCompleteness || 60}% Complete
+                </span>
               </div>
             </div>
-          )}
-
-          {/* Tab 3: Emergency Contact */}
-          {activeTab === 'emergency' && (
-            <div className="space-y-4">
-              <h3 className="text-base font-semibold text-surface-800">Emergency Contact</h3>
-              <p className="text-xs text-surface-500">
-                In case of a severe crisis or risk detection, who should be reached out to?
-              </p>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="label" htmlFor="emergencyName">Contact Name</label>
-                  <input id="emergencyName" type="text" placeholder="Full Name" className="input" {...register('emergencyContact.name')} />
-                </div>
-
-                <div>
-                  <label className="label" htmlFor="emergencyRelationship">Relationship</label>
-                  <input id="emergencyRelationship" type="text" placeholder="Parent, Spouse, Friend..." className="input" {...register('emergencyContact.relationship')} />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="label" htmlFor="emergencyPhone">Phone Number</label>
-                  <input id="emergencyPhone" type="tel" placeholder="+91-9876543210" className="input" {...register('emergencyContact.phone')} />
-                </div>
-
-                <div>
-                  <label className="label" htmlFor="emergencyEmail">Email (Optional)</label>
-                  <input id="emergencyEmail" type="email" placeholder="contact@example.com" className="input" {...register('emergencyContact.email')} />
-                </div>
-              </div>
+            <div style={{ width: '100%', height: '6px', backgroundColor: 'var(--bg-subcard)', borderRadius: '3px', overflow: 'hidden' }}>
+              <div style={{ width: `${profile?.profileCompleteness || 60}%`, height: '100%', background: 'linear-gradient(90deg, #6366f1, #a855f7)' }} />
             </div>
-          )}
+          </motion.div>
 
-          {/* Tab 4: Preferences & Account */}
-          {activeTab === 'preferences' && (
-            <div className="space-y-6">
-              <div className="space-y-4">
-                <h3 className="text-base font-semibold text-surface-800">Preferences</h3>
+          {/* Nav Tabs */}
+          <motion.div variants={itemVariants} style={{ display: 'flex', gap: '8px' }}>
+            {(['personal', 'emergency', 'preferences'] as const).map((tab) => (
+              <button
+                key={tab}
+                onClick={() => setActiveTab(tab)}
+                className="btn-secondary"
+                style={{
+                  height: '38px',
+                  backgroundColor: activeTab === tab ? '#6366f1' : 'var(--bg-card)',
+                  color: activeTab === tab ? '#ffffff' : 'var(--text-main)',
+                  textTransform: 'capitalize',
+                }}
+              >
+                {tab} Details
+              </button>
+            ))}
+          </motion.div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Form Content */}
+          <motion.div variants={itemVariants} className="card-minimal">
+            <form onSubmit={handleSubmit(onSubmit)} style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+              
+              {activeTab === 'personal' && (
+                <>
                   <div>
-                    <label className="label" htmlFor="preferredTime">Preferred Therapy Activity Time</label>
-                    <select id="preferredTime" className="input" {...register('preferences.therapyPreferences.preferredTime')}>
-                      <option value="morning">Morning</option>
-                      <option value="afternoon">Afternoon</option>
-                      <option value="evening">Evening</option>
-                      <option value="night">Night</option>
+                    <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 500, color: 'var(--text-main)', marginBottom: '6px' }}>Date of Birth</label>
+                    <input type="date" className="input-minimal" {...register('dateOfBirth' as any)} />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 500, color: 'var(--text-main)', marginBottom: '6px' }}>Gender Identity</label>
+                    <select className="input-minimal" {...register('gender' as any)}>
+                      <option value="prefer_not_to_say">Prefer not to say</option>
+                      <option value="male">Male</option>
+                      <option value="female">Female</option>
+                      <option value="non_binary">Non-Binary</option>
+                      <option value="other">Other</option>
                     </select>
                   </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 500, color: 'var(--text-main)', marginBottom: '6px' }}>Preferred Language</label>
+                    <input type="text" placeholder="English" className="input-minimal" {...register('preferredLanguage' as any)} />
+                  </div>
+                </>
+              )}
+
+              {activeTab === 'emergency' && (
+                <>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 500, color: 'var(--text-main)', marginBottom: '6px' }}>Contact Name</label>
+                    <input type="text" placeholder="Full Name" className="input-minimal" {...register('emergencyContact.name' as any)} />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 500, color: 'var(--text-main)', marginBottom: '6px' }}>Relationship</label>
+                    <input type="text" placeholder="Parent, Spouse, Friend..." className="input-minimal" {...register('emergencyContact.relationship' as any)} />
+                  </div>
+                  <div>
+                    <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 500, color: 'var(--text-main)', marginBottom: '6px' }}>Phone Number</label>
+                    <input type="tel" placeholder="+1 (555) 000-0000" className="input-minimal" {...register('emergencyContact.phone' as any)} />
+                  </div>
+                </>
+              )}
+
+              {activeTab === 'preferences' && (
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.9rem', color: 'var(--text-main)', cursor: 'pointer' }}>
+                    <input type="checkbox" style={{ accentColor: '#6366f1', width: '18px', height: '18px' }} {...register('preferences.emailNotifications' as any)} />
+                    Receive daily mood reflection &amp; assessment email reminders
+                  </label>
+                  <label style={{ display: 'flex', alignItems: 'center', gap: '10px', fontSize: '0.9rem', color: 'var(--text-main)', cursor: 'pointer' }}>
+                    <input type="checkbox" style={{ accentColor: '#6366f1', width: '18px', height: '18px' }} {...register('preferences.aiPersonalization' as any)} />
+                    Allow AI Assistant to utilize past completed scores for contextual guidance
+                  </label>
                 </div>
+              )}
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: '12px', borderTop: '1px solid var(--border-color)' }}>
+                <button type="submit" disabled={isSaving} className="btn-primary" style={{ height: '42px', padding: '0 24px' }}>
+                  {isSaving ? 'Saving Changes...' : 'Save Profile Settings'}
+                </button>
               </div>
 
-              {/* Danger Zone: Account Deletion */}
-              <div className="pt-6 border-t border-surface-200 space-y-4">
-                <h3 className="text-base font-semibold text-red-600">Danger Zone — Delete Account</h3>
-                <p className="text-xs text-surface-500">
-                  Requesting account deletion will soft-delete your profile for 30 days before permanently purging sensitive data.
-                </p>
+            </form>
+          </motion.div>
 
-                <div className="bg-red-50 p-4 rounded-xl border border-red-200 space-y-3">
-                  <div>
-                    <label className="label text-red-700" htmlFor="delPassword">Password</label>
-                    <input
-                      id="delPassword"
-                      type="password"
-                      placeholder="••••••••"
-                      className="input"
-                      value={deletePassword}
-                      onChange={(e) => setDeletePassword(e.target.value)}
-                    />
-                  </div>
-
-                  <div>
-                    <label className="label text-red-700" htmlFor="delReason">Reason for leaving (Optional)</label>
-                    <input
-                      id="delReason"
-                      type="text"
-                      placeholder="Optional feedback..."
-                      className="input"
-                      value={deleteReason}
-                      onChange={(e) => setDeleteReason(e.target.value)}
-                    />
-                  </div>
-
-                  <div>
-                    <label className="label text-red-700" htmlFor="delConfirm">
-                      Type <strong>DELETE MY ACCOUNT</strong> to confirm
-                    </label>
-                    <input
-                      id="delConfirm"
-                      type="text"
-                      placeholder="DELETE MY ACCOUNT"
-                      className="input"
-                      value={deleteConfirmation}
-                      onChange={(e) => setDeleteConfirmation(e.target.value)}
-                    />
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={handleDeleteAccount}
-                    className="btn-danger btn-sm"
-                  >
-                    Delete Account
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeTab !== 'preferences' && (
-            <div className="pt-4 border-t border-surface-100 flex justify-end">
-              <button type="submit" disabled={isSaving} className="btn-primary">
-                {isSaving ? 'Saving Changes...' : 'Save Profile'}
-              </button>
-            </div>
-          )}
-        </form>
+        </motion.div>
       </main>
     </div>
   );

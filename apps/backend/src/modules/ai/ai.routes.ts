@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { AIController } from './ai.controller';
 import { validate, authenticate, authorize } from '../../middleware';
-import { UserRole } from '@psychoai/shared-types';
+import { UserRole } from '@mindloom/shared-types';
 import { startConversationSchema, sendMessageSchema } from './ai.validation';
 
 const router = Router();

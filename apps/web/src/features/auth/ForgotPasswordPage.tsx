@@ -41,7 +41,7 @@ export const ForgotPasswordPage: React.FC = () => {
       <div className="w-full max-w-md bg-white rounded-2xl shadow-xl border border-surface-100 p-8 animate-fade-in">
         <div className="text-center mb-6">
           <Link to="/" className="inline-block mb-3">
-            <h1 className="text-3xl font-display font-bold text-gradient">PsychoAI</h1>
+            <h1 className="text-3xl font-display font-bold text-gradient">MindLoom</h1>
           </Link>
           <h2 className="text-2xl font-semibold text-surface-800">Reset Password</h2>
           <p className="text-sm text-surface-500 mt-1">

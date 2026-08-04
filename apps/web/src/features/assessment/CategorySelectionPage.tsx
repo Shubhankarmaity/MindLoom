@@ -1,10 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { assessmentService } from './assessmentService';
 import { patientService } from '../patient/patientService';
 import { ConsentModal } from '../../components/common/ConsentModal';
-import type { IPsychologyCategory, IQuestionnaire } from '@psychoai/shared-types';
+import { Navbar } from '../../components/common/Navbar';
+import { FlipCard } from '../../components/common/FlipCard';
+import type { IPsychologyCategory, IQuestionnaire } from '@mindloom/shared-types';
 
 export const CategorySelectionPage: React.FC = () => {
   const navigate = useNavigate();
@@ -32,14 +35,12 @@ export const CategorySelectionPage: React.FC = () => {
   const handleSelectCategory = async (category: IPsychologyCategory) => {
     setSelectedCategory(category);
     try {
-      // Check consent first
       const profile = await patientService.getProfile();
       if (!profile.consentGiven) {
         setShowConsentModal(true);
         return;
       }
 
-      // Fetch questionnaires for selected category
       const qList = await assessmentService.getQuestionnaires(category.id);
       setQuestionnaires(qList);
     } catch {
@@ -60,19 +61,34 @@ export const CategorySelectionPage: React.FC = () => {
     }
   };
 
+  const containerVariants = {
+    hidden: { opacity: 0 },
+    visible: { opacity: 1, transition: { staggerChildren: 0.1 } },
+  };
+
+  const itemVariants = {
+    hidden: { opacity: 0, y: 15 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: [0.16, 1, 0.3, 1] } },
+  };
+
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-surface-50">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 border-4 border-primary-500 border-t-transparent rounded-full animate-spin"></div>
-          <p className="text-sm font-medium text-surface-500">Loading categories...</p>
-        </div>
+      <div style={{ minHeight: '100vh', backgroundColor: 'var(--bg-canvas)', color: 'var(--text-main)', display: 'flex', flexDirection: 'column' }}>
+        <Navbar />
+        <main style={{ flex: 1, maxWidth: '1440px', width: '100%', margin: '0 auto', padding: '40px 24px' }}>
+          <div style={{ width: '100%', height: '120px', backgroundColor: 'var(--bg-card)', borderRadius: '18px', marginBottom: '24px', animation: 'pulse 1.5s infinite' }} />
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
+            <div style={{ height: '140px', backgroundColor: 'var(--bg-card)', borderRadius: '16px' }} />
+            <div style={{ height: '140px', backgroundColor: 'var(--bg-card)', borderRadius: '16px' }} />
+            <div style={{ height: '140px', backgroundColor: 'var(--bg-card)', borderRadius: '16px' }} />
+          </div>
+        </main>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-surface-50">
+    <div style={{ minHeight: '100vh', backgroundColor: 'var(--bg-canvas)', color: 'var(--text-main)', display: 'flex', flexDirection: 'column' }}>
       <ConsentModal
         isOpen={showConsentModal}
         onConsentSuccess={() => {
@@ -81,124 +97,78 @@ export const CategorySelectionPage: React.FC = () => {
         }}
       />
 
-      {/* Top Navbar */}
-      <nav className="bg-white border-b border-surface-200 sticky top-0 z-30">
-        <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
-          <Link to="/patient/dashboard" className="text-sm font-medium text-surface-600 hover:text-primary-600">
-            ← Back to Dashboard
-          </Link>
-          <h1 className="text-lg font-bold text-surface-800">Standardized Assessment Center</h1>
-          <Link to="/assessment/history" className="text-sm font-medium text-primary-600 hover:underline">
-            View History
-          </Link>
-        </div>
-      </nav>
+      <Navbar />
 
-      {/* Main Content */}
-      <main className="max-w-6xl mx-auto px-4 py-8 space-y-8 animate-fade-in">
-        {/* Header */}
-        <div className="text-center max-w-2xl mx-auto space-y-2">
-          <span className="badge badge-primary">Clinical-Grade Questionnaires</span>
-          <h1 className="text-3xl md:text-4xl font-display font-bold text-surface-900">
-            Select a <span className="text-gradient">Psychological Domain</span>
-          </h1>
-          <p className="text-sm text-surface-500 leading-relaxed">
-            Choose a domain to complete a validated self-report assessment (e.g. PHQ-9, GAD-7, PSS-10). All responses are private and confidential.
-          </p>
-        </div>
+      <main style={{ flex: 1, maxWidth: '1440px', width: '100%', margin: '0 auto', padding: '40px 24px 80px 24px' }}>
+        <motion.div variants={containerVariants} initial="hidden" animate="visible" style={{ display: 'flex', flexDirection: 'column', gap: '32px' }}>
+          
+          {/* Header */}
+          <motion.div variants={itemVariants} style={{ textAlign: 'center', maxWidth: '700px', margin: '0 auto' }}>
+            <span className="badge-minimal badge-indigo" style={{ marginBottom: '12px' }}>
+              Standardized Clinical Instruments
+            </span>
+            <h1 style={{ fontSize: '2.25rem', fontWeight: 800, color: 'var(--text-main)', margin: '8px 0 12px 0', letterSpacing: '-0.02em' }}>
+              Psychological Screening Center
+            </h1>
+            <p style={{ fontSize: '1rem', color: 'var(--text-muted)', lineHeight: 1.6, margin: 0 }}>
+              Hover over cards to view details, then select a category to launch standardized assessments.
+            </p>
+          </motion.div>
 
-        {/* Categories Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {categories.map((cat) => (
-            <div
-              key={cat.id}
-              onClick={() => handleSelectCategory(cat)}
-              className={`card cursor-pointer transition-all duration-200 border-2 hover:shadow-lg flex flex-col justify-between ${
-                selectedCategory?.id === cat.id ? 'border-primary-500 shadow-md' : 'border-surface-100 hover:border-surface-300'
-              }`}
-            >
-              <div className="space-y-3">
-                <div className="flex justify-between items-center">
-                  <span
-                    className="w-3 h-3 rounded-full"
-                    style={{ backgroundColor: cat.color || '#6366f1' }}
-                  />
-                  <span className="badge badge-primary text-[10px] uppercase tracking-wider">
-                    {cat.riskLevel} Risk
-                  </span>
-                </div>
+          {/* Interactive Flip Cards Grid */}
+          <motion.div variants={itemVariants} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '20px' }}>
+            {categories.map((cat) => (
+              <FlipCard
+                key={cat.id}
+                id={cat.id}
+                name={cat.name}
+                description={cat.description}
+                icon="🧠"
+                isSelected={selectedCategory?.id === cat.id}
+                onSelect={() => handleSelectCategory(cat)}
+              />
+            ))}
+          </motion.div>
 
-                <h3 className="text-lg font-bold text-surface-800">{cat.name}</h3>
-                <p className="text-xs text-surface-500 line-clamp-2 leading-relaxed">
-                  {cat.shortDescription || cat.description}
-                </p>
-              </div>
-
-              <div className="mt-6 pt-4 border-t border-surface-100 flex items-center justify-between text-xs font-semibold text-primary-600">
-                <span>Select &amp; View Scales</span>
-                <span>→</span>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Selected Category Modal / Bottom Sheet */}
-        {selectedCategory && (
-          <div className="fixed inset-0 z-40 bg-surface-900/40 backdrop-blur-xs flex items-center justify-center p-4">
-            <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-5 animate-slide-up">
-              <div className="flex justify-between items-center">
-                <div>
-                  <span className="text-xs font-semibold uppercase text-primary-600 tracking-wider">
-                    Category Selected
-                  </span>
-                  <h2 className="text-xl font-bold text-surface-800">{selectedCategory.name}</h2>
-                </div>
-                <button
-                  onClick={() => setSelectedCategory(null)}
-                  className="text-surface-400 hover:text-surface-600 text-lg p-1"
-                >
-                  ✕
-                </button>
-              </div>
-
-              <p className="text-xs text-surface-600 leading-relaxed">
-                {selectedCategory.description}
-              </p>
-
-              <div className="space-y-3">
-                <h4 className="text-xs font-bold uppercase text-surface-500 tracking-wider">
-                  Available Validated Scales
-                </h4>
-
-                {questionnaires.length ? (
-                  questionnaires.map((q) => (
-                    <div
-                      key={q.id}
-                      className="p-4 bg-surface-50 rounded-xl border border-surface-200 flex justify-between items-center"
-                    >
-                      <div>
-                        <h4 className="font-bold text-sm text-surface-800">{q.abbreviation} — {q.title}</h4>
-                        <p className="text-xs text-surface-500 mt-0.5">
-                          {q.totalQuestions} questions • ~{q.estimatedMinutes} mins
-                        </p>
-                      </div>
-
-                      <button
-                        onClick={() => handleStartQuestionnaire(q.id)}
-                        disabled={isStarting}
-                        className="btn-primary btn-sm"
-                      >
-                        {isStarting ? 'Starting...' : 'Start'}
-                      </button>
+          {/* Selected Category Questionnaires */}
+          {selectedCategory && questionnaires.length > 0 && (
+            <motion.div variants={itemVariants} className="card-minimal" style={{ border: '1px solid #6366f1' }}>
+              <h2 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--text-main)', marginBottom: '16px' }}>
+                Available Questionnaires for {selectedCategory.name}
+              </h2>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                {questionnaires.map((q) => (
+                  <div
+                    key={q.id}
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                      padding: '16px',
+                      borderRadius: '12px',
+                      backgroundColor: 'var(--bg-subcard)',
+                      border: '1px solid var(--border-color)',
+                    }}
+                  >
+                    <div>
+                      <h4 style={{ fontSize: '1rem', fontWeight: 600, color: 'var(--text-main)', margin: '0 0 4px 0' }}>{q.title}</h4>
+                      <span className="badge-minimal badge-indigo">{(q as any).code || 'CLINICAL'}</span>
                     </div>
-                  ))
-                ) : (
-                  <p className="text-xs text-surface-400">Loading questionnaire scales...</p>
-                )}
+                    <button
+                      onClick={() => handleStartQuestionnaire(q.id)}
+                      disabled={isStarting}
+                      className="btn-primary"
+                      style={{ height: '38px', padding: '0 18px' }}
+                    >
+                      {isStarting ? 'Starting...' : 'Start Assessment →'}
+                    </button>
+                  </div>
+                ))}
               </div>
-            </div>
-          </div>
-        )}
+            </motion.div>
+          )}
+
+        </motion.div>
       </main>
     </div>
   );
