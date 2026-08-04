@@ -3,6 +3,8 @@ import { useAuthStore } from '../../stores/authStore';
 import { Navbar } from '../../components/common/Navbar';
 import { AnimatedTooltip } from '../../components/common/AnimatedTooltip';
 
+import { api } from '../../services/api';
+
 interface TrendItem {
   date: string;
   score: number;
@@ -54,10 +56,7 @@ export const AnalyticsPage: React.FC = () => {
       const token = localStorage.getItem('accessToken');
       if (!token) return;
       try {
-        const res = await fetch('http://localhost:5000/api/v1/patient/analytics', {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        const data = await res.json();
+        const { data } = await api.get('/patient/analytics');
         if (data.success && data.data) {
           setAnalyticsData(prev => ({
             ...prev,

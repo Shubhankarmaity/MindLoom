@@ -34,6 +34,7 @@
 
   html {
     scroll-behavior: smooth;
+    overflow-x: hidden;
   }
 
   body {
@@ -42,6 +43,7 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     min-height: 100vh;
     margin: 0;
+    overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     transition: background-color 0.25s ease, color 0.25s ease;
@@ -197,5 +199,52 @@
     background: rgba(239, 68, 68, 0.12);
     color: #ef4444;
     border: 1px solid rgba(239, 68, 68, 0.25);
+  }
+}
+
+/* ──── Mobile & Tablet Responsiveness Overrides ──── */
+@media (max-width: 768px) {
+  body {
+    font-size: 15px;
+  }
+
+  .card-minimal, .card-glass {
+    padding: 16px !important;
+    border-radius: 14px !important;
+  }
+
+  h1 {
+    font-size: 2.1rem !important;
+    line-height: 1.25 !important;
+  }
+
+  h2 {
+    font-size: 1.5rem !important;
+  }
+
+  /* Stack button containers vertically on narrow screens */
+  .btn-group-responsive {
+    flex-direction: column !important;
+    width: 100% !important;
+  }
+
+  .btn-group-responsive > * {
+    width: 100% !important;
+  }
+
+  /* Table container horizontal scrolling */
+  .table-responsive-container {
+    overflow-x: auto !important;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+@media (max-width: 480px) {
+  h1 {
+    font-size: 1.8rem !important;
+  }
+
+  .badge-minimal {
+    font-size: 0.7rem !important;
   }
 }
