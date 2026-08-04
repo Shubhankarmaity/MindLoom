@@ -1,0 +1,43 @@
+services:
+  # ──── 1. Node.js Backend API ────
+  - type: web
+    name: mindloom-backend
+    env: node
+    plan: free
+    buildCommand: npm install --production=false && npm run build:backend && npm prune --omit=dev
+    startCommand: npm run start --workspace=apps/backend
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5000
+      - key: API_VERSION
+        value: v1
+      - key: MONGODB_URI
+        sync: false
+      - key: MONGODB_DB_NAME
+        value: mindloom
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: CORS_ORIGINS
+        sync: false
+      - key: AI_SERVICE_URL
+        sync: false
+      - key: AI_INTERNAL_API_KEY
+        sync: false
+
+  # ──── 2. Python FastAPI AI Microservice ────
+  - type: web
+    name: mindloom-ai-services
+    env: python
+    plan: free
+    rootDir: apps/ai-services
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: DEBUG
+        value: "false"
+      - key: INTERNAL_API_KEY
+        sync: false
