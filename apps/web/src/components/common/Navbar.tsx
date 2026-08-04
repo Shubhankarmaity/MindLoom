@@ -1,24 +1,31 @@
-import React, { useEffect, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import React, { useState, useEffect } from 'react';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useAuthStore } from '../../stores/authStore';
 
 export const Navbar: React.FC = () => {
-  const location = useLocation();
   const navigate = useNavigate();
-  const { isAuthenticated, user, logout } = useAuthStore();
+  const location = useLocation();
+  const { user, isAuthenticated, logout } = useAuthStore();
 
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     return (localStorage.getItem('theme') as 'dark' | 'light') || 'dark';
   });
+
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     localStorage.setItem('theme', theme);
   }, [theme]);
 
+  // Close mobile menu on route change
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location.pathname]);
+
   const toggleTheme = () => {
-    setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
   const handleLogout = () => {
@@ -28,34 +35,33 @@ export const Navbar: React.FC = () => {
 
   const navLinks = [
     { label: 'Dashboard', path: '/patient/dashboard' },
-    { label: 'Assessments', path: '/assessment/categories' },
-    { label: 'AI Therapy', path: '/ai/chat' },
-    { label: 'Analytics', path: '/analytics' },
+    { label: 'Assessments', path: '/patient/assessments' },
+    { label: 'AI Therapy', path: '/patient/ai-chat' },
+    { label: 'Analytics', path: '/patient/analytics' },
     { label: 'Profile', path: '/patient/profile' },
   ];
 
   return (
     <motion.header
-      initial={{ opacity: 0, y: -10 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.35, ease: 'easeOut' }}
+      initial={{ y: -20, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
       style={{
         position: 'sticky',
         top: 0,
         zIndex: 50,
-        width: '100%',
         backgroundColor: 'var(--bg-navbar)',
-        backdropFilter: 'blur(12px)',
-        WebkitBackdropFilter: 'blur(12px)',
+        backdropFilter: 'blur(16px)',
+        WebkitBackdropFilter: 'blur(16px)',
         borderBottom: '1px solid var(--border-color)',
-        transition: 'background-color 0.25s ease, border-color 0.25s ease',
+        transition: 'background-color 0.25s ease',
       }}
     >
       <div
         style={{
-          maxWidth: '1440px',
+          maxWidth: '1200px',
           margin: '0 auto',
-          padding: '0 24px',
+          padding: '0 20px',
           height: '64px',
           display: 'flex',
           alignItems: 'center',
@@ -101,11 +107,11 @@ export const Navbar: React.FC = () => {
           </span>
         </Link>
 
-        {/* Center Nav Links (when authenticated) */}
+        {/* Center Nav Links (Desktop) */}
         {isAuthenticated && (
           <nav
+            className="hidden md:flex"
             style={{
-              display: 'flex',
               alignItems: 'center',
               gap: '6px',
             }}
@@ -149,7 +155,7 @@ export const Navbar: React.FC = () => {
         )}
 
         {/* Right Controls */}
-        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           {/* Light / Dark Mode Toggle Button */}
           <button
             onClick={toggleTheme}
@@ -175,8 +181,8 @@ export const Navbar: React.FC = () => {
           {isAuthenticated ? (
             <>
               <div
+                className="hidden sm:flex"
                 style={{
-                  display: 'flex',
                   alignItems: 'center',
                   gap: '8px',
                   padding: '4px 10px',
@@ -201,24 +207,103 @@ export const Navbar: React.FC = () => {
 
               <button
                 onClick={handleLogout}
-                className="btn-ghost"
+                className="btn-ghost hidden sm:flex"
                 style={{ height: '36px', padding: '0 12px', fontSize: '0.8rem' }}
               >
                 Sign Out
               </button>
+
+              {/* Mobile Hamburger Toggle */}
+              <button
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="flex md:hidden"
+                style={{
+                  width: '36px',
+                  height: '36px',
+                  borderRadius: '10px',
+                  backgroundColor: 'var(--bg-subcard)',
+                  border: '1px solid var(--border-color)',
+                  color: 'var(--text-main)',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  fontSize: '1.2rem',
+                  cursor: 'pointer',
+                }}
+              >
+                {mobileMenuOpen ? '✕' : '☰'}
+              </button>
             </>
           ) : (
             <>
-              <Link to="/auth/login" className="btn-ghost" style={{ height: '38px' }}>
+              <Link to="/auth/login" className="btn-ghost" style={{ height: '38px', padding: '0 12px' }}>
                 Sign In
               </Link>
-              <Link to="/auth/register" className="btn-primary" style={{ height: '38px' }}>
+              <Link to="/auth/register" className="btn-primary" style={{ height: '38px', padding: '0 14px' }}>
                 Get Started
               </Link>
             </>
           )}
         </div>
       </div>
+
+      {/* Mobile Drawer Navigation */}
+      <AnimatePresence>
+        {isAuthenticated && mobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            style={{
+              backgroundColor: 'var(--bg-card)',
+              borderBottom: '1px solid var(--border-color)',
+              padding: '16px 20px',
+              display: 'flex',
+              flexDirection: 'column',
+              gap: '10px',
+            }}
+            className="md:hidden"
+          >
+            {navLinks.map((link) => (
+              <Link
+                key={link.path}
+                to={link.path}
+                style={{
+                  padding: '10px 14px',
+                  borderRadius: '8px',
+                  fontSize: '0.95rem',
+                  fontWeight: 600,
+                  textDecoration: 'none',
+                  color: location.pathname === link.path ? '#6366f1' : 'var(--text-main)',
+                  backgroundColor: location.pathname === link.path ? 'rgba(99, 102, 241, 0.1)' : 'transparent',
+                }}
+              >
+                {link.label}
+              </Link>
+            ))}
+
+            <div style={{ borderTop: '1px solid var(--border-color)', paddingTop: '12px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
+                Signed in as <strong>{user?.firstName || 'Patient'}</strong>
+              </span>
+              <button
+                onClick={handleLogout}
+                style={{
+                  background: 'rgba(239, 68, 68, 0.12)',
+                  color: '#ef4444',
+                  border: '1px solid rgba(239, 68, 68, 0.25)',
+                  borderRadius: '8px',
+                  padding: '6px 12px',
+                  fontSize: '0.8rem',
+                  fontWeight: 600,
+                  cursor: 'pointer',
+                }}
+              >
+                Sign Out
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.header>
   );
 };
