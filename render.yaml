@@ -4,7 +4,7 @@ services:
     name: mindloom-backend
     env: node
     plan: free
-    buildCommand: npm install && npm run build:backend
+    buildCommand: npm install --production=false && npm run build:backend && npm prune --omit=dev
     startCommand: npm run start --workspace=apps/backend
     envVars:
       - key: NODE_ENV
