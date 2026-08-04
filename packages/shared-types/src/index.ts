@@ -2,11 +2,11 @@
 // User & Auth Types
 // ──────────────────────────────────────────────
 
-export const UserRole = {
+export const UserRole = Object.freeze({
   PATIENT: 'patient',
   ADMIN: 'admin',
   PSYCHOLOGIST: 'psychologist',
-} as const;
+});
 
 export type UserRole = (typeof UserRole)[keyof typeof UserRole];
 

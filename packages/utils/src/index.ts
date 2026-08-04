@@ -13,11 +13,11 @@ export const PASSWORD_RULES =
 export const MAX_LOGIN_ATTEMPTS = 5;
 export const LOCK_DURATION_MINUTES = 15;
 
-export const PAGINATION_DEFAULTS = {
+export const PAGINATION_DEFAULTS = Object.freeze({
   page: 1,
   limit: 20,
   maxLimit: 100,
-} as const;
+});
 
 // ──────────────────────────────────────────────
 // Helpers
