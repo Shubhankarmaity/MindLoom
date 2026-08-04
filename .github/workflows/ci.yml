@@ -1,4 +1,4 @@
-name: PsychoAI CI/CD
+name: MindLoom CI/CD
 
 on:
   push:
