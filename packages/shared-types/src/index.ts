@@ -2,11 +2,13 @@
 // User & Auth Types
 // ──────────────────────────────────────────────
 
-export enum UserRole {
-  PATIENT = 'patient',
-  ADMIN = 'admin',
-  PSYCHOLOGIST = 'psychologist',
-}
+export const UserRole = {
+  PATIENT: 'patient',
+  ADMIN: 'admin',
+  PSYCHOLOGIST: 'psychologist',
+} as const;
+
+export type UserRole = (typeof UserRole)[keyof typeof UserRole];
 
 export interface IUser {
   id: string;

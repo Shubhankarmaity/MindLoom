@@ -7,6 +7,8 @@ services:
     buildCommand: npm install --production=false && npm run build:backend && npm prune --omit=dev
     startCommand: npm run start --workspace=apps/backend
     envVars:
+      - key: NODE_VERSION
+        value: "20.18.0"
       - key: NODE_ENV
         value: production
       - key: PORT
