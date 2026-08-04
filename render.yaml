@@ -26,7 +26,7 @@ services:
       - key: AI_SERVICE_URL
         sync: false
       - key: AI_INTERNAL_API_KEY
-        generateValue: true
+        sync: false
 
   # ──── 2. Python FastAPI AI Microservice ────
   - type: web
