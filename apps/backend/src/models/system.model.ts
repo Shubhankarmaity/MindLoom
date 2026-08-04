@@ -89,7 +89,6 @@ const ReportSchema = new Schema<IReportDocument>(
     shareToken: { type: String, unique: true, sparse: true },
     shareExpiresAt: { type: Date },
     isShared: { type: Boolean, default: false },
-    patientIdIndex: { type: Schema.Types.ObjectId },
   },
   {
     timestamps: true,
