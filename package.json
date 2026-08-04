@@ -20,7 +20,7 @@
     "format": "prettier --write \"**/*.{ts,tsx,js,jsx,json,css,md}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,css,md}\"",
     "test": "npm run test --workspaces --if-present",
-    "typecheck": "npm run typecheck --workspaces --if-present",
+    "typecheck": "npm run build:packages && npm run typecheck --workspaces --if-present",
     "seed": "npm run seed --workspace=apps/backend",
     "docker:dev": "docker compose -f docker/docker-compose.yml -f docker/docker-compose.dev.yml up --build",
     "docker:down": "docker compose -f docker/docker-compose.yml -f docker/docker-compose.dev.yml down",
@@ -28,7 +28,7 @@
     "clean:storage": "powershell -Command \"Get-ChildItem -Path . -Include 'node_modules','.vite','dist','.pycache','*.log' -Recurse -Force | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue\""
   },
   "engines": {
-    "node": "20.x",
+    "node": ">=20.0.0",
     "npm": ">=10.0.0"
   },
   "devDependencies": {
