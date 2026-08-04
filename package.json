@@ -27,7 +27,7 @@
     "clean:storage": "powershell -Command \"Get-ChildItem -Path . -Include 'node_modules','.vite','dist','.pycache','*.log' -Recurse -Force | Remove-Item -Recurse -Force -ErrorAction SilentlyContinue\""
   },
   "engines": {
-    "node": ">=20.0.0",
+    "node": "20.x",
     "npm": ">=10.0.0"
   },
   "devDependencies": {
