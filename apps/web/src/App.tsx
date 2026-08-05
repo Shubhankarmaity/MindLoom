@@ -24,6 +24,8 @@ function LandingPage() {
   const { isAuthenticated } = useAuthStore();
   const [activeDemoTab, setActiveDemoTab] = useState<'screening' | 'ai' | 'analytics'>('screening');
   const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const [selectedMood, setSelectedMood] = useState<number | null>(0);
+  const [trajectoryWeek, setTrajectoryWeek] = useState<number>(4);
 
   const containerVariants = {
     hidden: { opacity: 0 },
@@ -37,6 +39,21 @@ function LandingPage() {
     hidden: { opacity: 0, y: 20 },
     visible: { opacity: 1, y: 0, transition: { duration: 0.45, ease: [0.16, 1, 0.3, 1] } },
   };
+
+  const moods = [
+    { emoji: '😔', label: 'Overwhelmed', rec: 'Recommended: PHQ-9 Depression & GAD-7 Anxiety Scale (3 mins)' },
+    { emoji: '😐', label: 'Anxious', rec: 'Recommended: GAD-7 Generalized Anxiety Scale (2 mins)' },
+    { emoji: '😴', label: 'Sleep Trouble', rec: 'Recommended: Insomnia Severity Index - ISI (2 mins)' },
+    { emoji: '🙂', label: 'Balanced', rec: 'Recommended: Daily Mindfulness & Reflection Session' },
+    { emoji: '🌟', label: 'Energized', rec: 'Recommended: Track Weekly Recovery Trajectory' },
+  ];
+
+  const trajectoryData = [
+    { week: 1, label: 'Week 1', score: 18, severity: 'Moderately Severe', statusColor: '#ef4444', circleY: 20 },
+    { week: 2, label: 'Week 2', score: 13, severity: 'Moderate Symptoms', statusColor: '#f59e0b', circleY: 48 },
+    { week: 3, label: 'Week 3', score: 8, severity: 'Mild Symptoms', statusColor: '#3b82f6', circleY: 72 },
+    { week: 4, label: 'Week 4', score: 4, severity: 'Minimal / Remission (↓ 78% Reduction)', statusColor: '#10b981', circleY: 92 },
+  ];
 
   const features = [
     {
@@ -54,6 +71,13 @@ function LandingPage() {
       description: 'Granular consent control, encryption, and immediate 988 Crisis Lifeline alert triggering.',
       tag: 'Safety Protocol',
     },
+  ];
+
+  const trustBadges = [
+    { icon: '📋', title: 'DSM-5 Clinical Standards', desc: 'Peer-reviewed PHQ-9, GAD-7, PSS-10, & ISI measurement scales.' },
+    { icon: '🔒', title: 'AES-256 Data Encryption', desc: 'Granular patient consent controls & complete data privacy.' },
+    { icon: '🚨', title: '988 Emergency Safeguard', desc: 'Real-time distress detection with immediate crisis hotline referral.' },
+    { icon: '🚫', title: 'Zero AI Training on Data', desc: 'Your private therapy logs are never used to train public LLM models.' },
   ];
 
   const metrics = [
@@ -125,12 +149,16 @@ function LandingPage() {
     },
   ];
 
+  const currentTrajectory = trajectoryData[trajectoryWeek - 1] ?? trajectoryData[3]!;
+
   return (
     <div style={{ minHeight: '100vh', backgroundColor: 'var(--bg-canvas)', color: 'var(--text-main)', display: 'flex', flexDirection: 'column', position: 'relative', transition: 'background-color 0.25s ease, color 0.25s ease' }}>
       <BubbleBackground />
       <Navbar />
 
       <main style={{ flex: 1, width: '100%', maxWidth: '1440px', margin: '0 auto', padding: '60px 24px 80px 24px', position: 'relative', zIndex: 1 }}>
+        <div className="hero-glow" />
+
         <motion.div
           variants={containerVariants}
           initial="hidden"
@@ -138,19 +166,19 @@ function LandingPage() {
           style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: '64px' }}
         >
           {/* Hero Section */}
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', maxWidth: '900px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', maxWidth: '920px', position: 'relative', zIndex: 2 }}>
             <motion.div variants={itemVariants}>
-              <span className="badge-minimal badge-indigo" style={{ padding: '6px 14px', fontSize: '0.8rem', borderRadius: '20px' }}>
-                🧠 Evidence-Based AI Assessment &amp; Digital Therapy Platform
+              <span className="badge-minimal badge-indigo" style={{ padding: '6px 16px', fontSize: '0.825rem', borderRadius: '20px', boxShadow: '0 0 20px rgba(99, 102, 241, 0.25)' }}>
+                ✨ Evidence-Based AI Assessment &amp; Digital Therapy Platform
               </span>
             </motion.div>
 
             <motion.h1
               variants={itemVariants}
               style={{
-                fontSize: 'clamp(2.5rem, 5vw, 4.25rem)',
+                fontSize: 'clamp(2.5rem, 5.5vw, 4.5rem)',
                 fontWeight: 800,
-                letterSpacing: '-0.03em',
+                letterSpacing: '-0.035em',
                 lineHeight: 1.1,
                 marginTop: '24px',
                 marginBottom: '20px',
@@ -158,7 +186,7 @@ function LandingPage() {
               }}
             >
               Understand and Nurture Your{' '}
-              <span style={{ background: 'linear-gradient(135deg, #6366f1, #a855f7)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
+              <span style={{ background: 'linear-gradient(135deg, #6366f1, #a855f7, #ec4899)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent' }}>
                 Mental Health Trajectory
               </span>
             </motion.h1>
@@ -168,28 +196,107 @@ function LandingPage() {
               style={{
                 fontSize: '1.125rem',
                 color: 'var(--text-muted)',
-                maxWidth: '640px',
+                maxWidth: '680px',
                 lineHeight: 1.6,
-                marginBottom: '36px',
+                marginBottom: '32px',
               }}
             >
               Private, evidence-based psychological self-assessment, structured daily exercises, and intelligent progress tracking grounded in clinical science.
             </motion.p>
 
-            <motion.div variants={itemVariants} style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', justifyContent: 'center' }}>
+            <motion.div variants={itemVariants} className="btn-group-responsive" style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', justifyContent: 'center', marginBottom: '40px' }}>
               {isAuthenticated ? (
-                <Link to="/patient/dashboard" className="btn-primary" style={{ height: '48px', padding: '0 28px', fontSize: '1rem' }}>
+                <Link to="/patient/dashboard" className="btn-primary" style={{ height: '50px', padding: '0 32px', fontSize: '1rem', borderRadius: '14px' }}>
                   Go to Patient Dashboard →
                 </Link>
               ) : (
                 <>
-                  <Link to="/auth/register" className="btn-primary" style={{ height: '48px', padding: '0 28px', fontSize: '1rem' }}>
+                  <Link to="/auth/register" className="btn-primary" style={{ height: '50px', padding: '0 32px', fontSize: '1rem', borderRadius: '14px' }}>
                     Get Started Free
                   </Link>
-                  <Link to="/auth/login" className="btn-secondary" style={{ height: '48px', padding: '0 28px', fontSize: '1rem' }}>
+                  <Link to="/auth/login" className="btn-secondary" style={{ height: '50px', padding: '0 32px', fontSize: '1rem', borderRadius: '14px' }}>
                     Sign In
                   </Link>
                 </>
+              )}
+            </motion.div>
+
+            {/* Interactive "How are you feeling right now?" Check-in Widget */}
+            <motion.div
+              variants={itemVariants}
+              className="card-glass"
+              style={{
+                width: '100%',
+                maxWidth: '720px',
+                padding: '24px',
+                textAlign: 'left',
+                border: '1px solid rgba(99, 102, 241, 0.3)',
+                boxShadow: '0 16px 40px -10px rgba(99, 102, 241, 0.2)',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '16px', flexWrap: 'wrap', gap: '8px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                  <span style={{ fontSize: '1.25rem' }}>💬</span>
+                  <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-main)', margin: 0 }}>
+                    How are you feeling right now?
+                  </h3>
+                </div>
+                <span className="badge-minimal badge-indigo">Instant AI Check-in</span>
+              </div>
+
+              <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '16px' }}>
+                {moods.map((m, idx) => (
+                  <button
+                    key={idx}
+                    onClick={() => setSelectedMood(idx)}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: '6px',
+                      padding: '8px 14px',
+                      borderRadius: '12px',
+                      fontSize: '0.9rem',
+                      fontWeight: selectedMood === idx ? 600 : 400,
+                      backgroundColor: selectedMood === idx ? '#6366f1' : 'var(--bg-subcard)',
+                      color: selectedMood === idx ? '#ffffff' : 'var(--text-main)',
+                      border: selectedMood === idx ? '1px solid #818cf8' : '1px solid var(--border-color)',
+                      cursor: 'pointer',
+                      transition: 'all 0.2s ease',
+                    }}
+                  >
+                    <span>{m.emoji}</span>
+                    <span>{m.label}</span>
+                  </button>
+                ))}
+              </div>
+
+              {selectedMood !== null && moods[selectedMood] && (
+                <motion.div
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  style={{
+                    padding: '14px 16px',
+                    borderRadius: '12px',
+                    backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                    border: '1px solid rgba(99, 102, 241, 0.25)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    gap: '12px',
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <span style={{ fontSize: '0.875rem', color: 'var(--text-main)', fontWeight: 500 }}>
+                    {moods[selectedMood]?.rec}
+                  </span>
+                  <Link
+                    to={isAuthenticated ? "/assessment/categories" : "/auth/register"}
+                    className="btn-primary"
+                    style={{ height: '34px', padding: '0 14px', fontSize: '0.8rem', whiteSpace: 'nowrap' }}
+                  >
+                    Start Check-in →
+                  </Link>
+                </motion.div>
               )}
             </motion.div>
           </div>
@@ -202,13 +309,13 @@ function LandingPage() {
               gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
               gap: '16px',
               width: '100%',
-              maxWidth: '900px',
+              maxWidth: '920px',
             }}
           >
             {metrics.map((m, idx) => (
-              <div key={idx} className="card-minimal" style={{ textAlign: 'center', padding: '20px' }}>
-                <div style={{ fontSize: '1.75rem', fontWeight: 700, color: '#6366f1', marginBottom: '4px' }}>{m.value}</div>
-                <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>{m.label}</div>
+              <div key={idx} className="card-minimal card-glow-hover" style={{ textAlign: 'center', padding: '24px 20px' }}>
+                <div style={{ fontSize: '2rem', fontWeight: 800, color: '#6366f1', marginBottom: '4px' }}>{m.value}</div>
+                <div style={{ fontSize: '0.875rem', color: 'var(--text-muted)' }}>{m.label}</div>
               </div>
             ))}
           </motion.div>
@@ -225,7 +332,7 @@ function LandingPage() {
             }}
           >
             {features.map((feat, idx) => (
-              <div key={idx} className="card-minimal">
+              <div key={idx} className="card-minimal card-glow-hover">
                 <span className="badge-minimal badge-indigo" style={{ marginBottom: '16px' }}>{feat.tag}</span>
                 <h3 style={{ fontSize: '1.2rem', fontWeight: 600, color: 'var(--text-main)', marginBottom: '8px' }}>{feat.title}</h3>
                 <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', lineHeight: 1.5, margin: 0 }}>{feat.description}</p>
@@ -248,9 +355,10 @@ function LandingPage() {
                 onClick={() => setActiveDemoTab('screening')}
                 className="btn-secondary"
                 style={{
-                  height: '40px',
+                  height: '42px',
                   backgroundColor: activeDemoTab === 'screening' ? '#6366f1' : 'var(--bg-card)',
                   color: activeDemoTab === 'screening' ? '#ffffff' : 'var(--text-main)',
+                  border: activeDemoTab === 'screening' ? '1px solid #818cf8' : '1px solid var(--border-color)',
                 }}
               >
                 📋 Standardized Screening
@@ -259,9 +367,10 @@ function LandingPage() {
                 onClick={() => setActiveDemoTab('ai')}
                 className="btn-secondary"
                 style={{
-                  height: '40px',
+                  height: '42px',
                   backgroundColor: activeDemoTab === 'ai' ? '#6366f1' : 'var(--bg-card)',
                   color: activeDemoTab === 'ai' ? '#ffffff' : 'var(--text-main)',
+                  border: activeDemoTab === 'ai' ? '1px solid #818cf8' : '1px solid var(--border-color)',
                 }}
               >
                 💬 AI Therapeutic Assistant
@@ -270,17 +379,18 @@ function LandingPage() {
                 onClick={() => setActiveDemoTab('analytics')}
                 className="btn-secondary"
                 style={{
-                  height: '40px',
+                  height: '42px',
                   backgroundColor: activeDemoTab === 'analytics' ? '#6366f1' : 'var(--bg-card)',
                   color: activeDemoTab === 'analytics' ? '#ffffff' : 'var(--text-main)',
+                  border: activeDemoTab === 'analytics' ? '1px solid #818cf8' : '1px solid var(--border-color)',
                 }}
               >
-                📊 Progress Analytics
+                📊 Progress Analytics Simulator
               </button>
             </div>
 
             {/* Demo Tab Content Container */}
-            <div className="card-minimal" style={{ minHeight: '300px', padding: '28px', border: '1px solid #6366f1' }}>
+            <div className="card-glass" style={{ minHeight: '320px', padding: '28px', border: '1px solid #6366f1' }}>
               {activeDemoTab === 'screening' && (
                 <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
                   <span className="badge-minimal badge-indigo" style={{ marginBottom: '12px' }}>PHQ-9 Depression Scale • Question 3 of 9</span>
@@ -310,7 +420,7 @@ function LandingPage() {
                       I have been feeling overwhelmed at work and struggling to sleep peacefully at night.
                     </div>
                   </div>
-                  <div style={{ marginTop: '8px', display: 'flex', gap: '8px', alignItems: 'center' }}>
+                  <div style={{ marginTop: '8px', display: 'flex', gap: '8px', alignItems: 'center', flexWrap: 'wrap' }}>
                     <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>Extracted Symptoms:</span>
                     <span className="badge-minimal badge-indigo">Anxiety (92%)</span>
                     <span className="badge-minimal badge-warning">Insomnia (88%)</span>
@@ -320,20 +430,51 @@ function LandingPage() {
 
               {activeDemoTab === 'analytics' && (
                 <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.3 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px', flexWrap: 'wrap', gap: '12px' }}>
                     <div>
-                      <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--text-main)', margin: 0 }}>4-Week Score Progression (PHQ-9)</h3>
-                      <span style={{ fontSize: '0.8rem', color: '#10b981' }}>↓ 72% Clinical Symptom Reduction</span>
+                      <h3 style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--text-main)', margin: 0 }}>
+                        Interactive 4-Week Recovery Trajectory (PHQ-9)
+                      </h3>
+                      <span style={{ fontSize: '0.85rem', color: currentTrajectory.statusColor, fontWeight: 600 }}>
+                        {currentTrajectory.label}: Score {currentTrajectory.score}/27 — {currentTrajectory.severity}
+                      </span>
                     </div>
-                    <span className="badge-minimal badge-success">Remission Range</span>
+                    <span className="badge-minimal" style={{ backgroundColor: `${currentTrajectory.statusColor}20`, color: currentTrajectory.statusColor, border: `1px solid ${currentTrajectory.statusColor}40` }}>
+                      {currentTrajectory.severity}
+                    </span>
                   </div>
-                  <div style={{ height: '140px', width: '100%' }}>
+
+                  {/* Slider Control */}
+                  <div style={{ marginBottom: '24px', backgroundColor: 'var(--bg-subcard)', padding: '16px', borderRadius: '14px', border: '1px solid var(--border-color)' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.8rem', color: 'var(--text-muted)', marginBottom: '8px' }}>
+                      <span>Drag timeline:</span>
+                      <span>Showing Week {trajectoryWeek} of 4</span>
+                    </div>
+                    <input
+                      type="range"
+                      min="1"
+                      max="4"
+                      step="1"
+                      value={trajectoryWeek}
+                      onChange={(e) => setTrajectoryWeek(Number(e.target.value))}
+                      className="trajectory-slider"
+                    />
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.75rem', color: 'var(--text-muted)', marginTop: '8px' }}>
+                      <span>Week 1 (Severe)</span>
+                      <span>Week 2 (Moderate)</span>
+                      <span>Week 3 (Mild)</span>
+                      <span>Week 4 (Remission)</span>
+                    </div>
+                  </div>
+
+                  {/* Dynamic SVG Chart */}
+                  <div style={{ height: '140px', width: '100%', position: 'relative' }}>
                     <svg width="100%" height="100%" viewBox="0 0 500 120" preserveAspectRatio="none">
-                      <polyline fill="none" stroke="#6366f1" strokeWidth="3" points="20,100 160,70 300,40 460,20" />
-                      <circle cx="20" cy="100" r="5" fill="#6366f1" />
-                      <circle cx="160" cy="70" r="5" fill="#6366f1" />
-                      <circle cx="300" cy="40" r="5" fill="#6366f1" />
-                      <circle cx="460" cy="20" r="5" fill="#10b981" />
+                      <polyline fill="none" stroke="#6366f1" strokeWidth="3" points="20,20 160,48 300,72 460,92" strokeDasharray="6 4" opacity="0.4" />
+                      <circle cx="20" cy="20" r="5" fill="#ef4444" />
+                      <circle cx="160" cy="48" r="5" fill="#f59e0b" />
+                      <circle cx="300" cy="72" r="5" fill="#3b82f6" />
+                      <circle cx="460" cy="92" r="6" fill="#10b981" />
                     </svg>
                   </div>
                 </motion.div>
@@ -352,10 +493,30 @@ function LandingPage() {
 
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '24px' }}>
               {steps.map((st, i) => (
-                <div key={i} className="card-minimal" style={{ position: 'relative' }}>
+                <div key={i} className="card-minimal card-glow-hover" style={{ position: 'relative' }}>
                   <div style={{ fontSize: '2rem', fontWeight: 800, color: '#6366f1', opacity: 0.4, marginBottom: '8px' }}>{st.step}</div>
                   <h3 style={{ fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-main)', marginBottom: '8px' }}>{st.title}</h3>
                   <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', lineHeight: 1.5, margin: 0 }}>{st.desc}</p>
+                </div>
+              ))}
+            </div>
+          </motion.div>
+
+          {/* Clinical Science, Privacy & Safety Trust Grid */}
+          <motion.div variants={itemVariants} style={{ width: '100%', textAlign: 'left' }}>
+            <div style={{ textAlign: 'center', marginBottom: '32px' }}>
+              <span className="badge-minimal badge-indigo" style={{ marginBottom: '8px' }}>Clinical Standards &amp; Safety</span>
+              <h2 style={{ fontSize: '1.875rem', fontWeight: 800, color: 'var(--text-main)', margin: '4px 0' }}>
+                Built on Trust, Privacy &amp; Clinical Evidence
+              </h2>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '20px' }}>
+              {trustBadges.map((badge, idx) => (
+                <div key={idx} className="card-minimal card-glow-hover" style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  <div style={{ fontSize: '1.75rem' }}>{badge.icon}</div>
+                  <h3 style={{ fontSize: '1.05rem', fontWeight: 700, color: 'var(--text-main)', margin: 0 }}>{badge.title}</h3>
+                  <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)', lineHeight: 1.5, margin: 0 }}>{badge.desc}</p>
                 </div>
               ))}
             </div>
@@ -378,7 +539,7 @@ function LandingPage() {
                 <motion.div
                   key={idx}
                   whileHover={{ y: -6, transition: { duration: 0.2 } }}
-                  className="card-minimal"
+                  className="card-minimal card-glow-hover"
                   style={{
                     display: 'flex',
                     flexDirection: 'column',
@@ -433,7 +594,7 @@ function LandingPage() {
                 return (
                   <div
                     key={idx}
-                    className="card-minimal"
+                    className="card-minimal card-glow-hover"
                     style={{ cursor: 'pointer', padding: '18px 24px' }}
                     onClick={() => setOpenFaq(isOpen ? null : idx)}
                   >
