@@ -35,9 +35,9 @@ export const Navbar: React.FC = () => {
 
   const navLinks = [
     { label: 'Dashboard', path: '/patient/dashboard' },
-    { label: 'Assessments', path: '/patient/assessments' },
-    { label: 'AI Therapy', path: '/patient/ai-chat' },
-    { label: 'Analytics', path: '/patient/analytics' },
+    { label: 'Assessments', path: '/assessment/categories' },
+    { label: 'AI Therapy', path: '/ai/chat' },
+    { label: 'Analytics', path: '/analytics' },
     { label: 'Profile', path: '/patient/profile' },
   ];
 

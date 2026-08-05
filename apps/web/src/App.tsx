@@ -101,28 +101,28 @@ function LandingPage() {
       bio: 'Architected the real-time AI microservices, SSE streaming protocol, and Jetpack Compose mobile sync.',
     },
     {
-      name: 'Sougata Baidya',
+      name: 'Gop Gop 1',
       role: 'Senior Full-Stack & Database Lead',
       avatar: '⚡',
       color: 'linear-gradient(135deg, #3b82f6, #06b6d4)',
       bio: 'Designed the Node.js Express architecture, MongoDB Atlas cloud cluster, and secure auth modules.',
     },
     {
-      name: 'Priya Sharma',
+      name: 'Gop Gop 2',
       role: 'Senior UI/UX & Frontend Lead',
       avatar: '🎨',
       color: 'linear-gradient(135deg, #ec4899, #8b5cf6)',
       bio: 'Crafted the award-winning glassmorphic design system, Framer Motion transitions, and theme engine.',
     },
     {
-      name: 'Rahul Verma',
+      name: 'Gop Gop 3',
       role: 'AI Clinical Data Scientist',
       avatar: '🧬',
       color: 'linear-gradient(135deg, #10b981, #3b82f6)',
       bio: 'Engineered natural language symptom extraction models and 988 emergency crisis detection rules.',
     },
     {
-      name: 'Ananya Das',
+      name: 'Gop Gop 4',
       role: 'Clinical QA & Safety Lead',
       avatar: '🛡️',
       color: 'linear-gradient(135deg, #f59e0b, #ef4444)',
@@ -652,7 +652,7 @@ function NotFound() {
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
       <Toaster
         position="top-right"
         toastOptions={{
@@ -698,6 +698,10 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+        {/* Route Alias Redirects */}
+        <Route path="/patient/analytics" element={<Navigate to="/analytics" replace />} />
+        <Route path="/patient/assessments" element={<Navigate to="/assessment/categories" replace />} />
+        <Route path="/patient/ai-chat" element={<Navigate to="/ai/chat" replace />} />
 
         {/* Protected Assessment Routes */}
         <Route
