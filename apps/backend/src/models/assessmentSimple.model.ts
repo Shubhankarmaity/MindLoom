@@ -18,5 +18,5 @@ const AssessmentSimpleSchema = new Schema<IAssessmentSimpleDocument>(
   },
   { timestamps: true }
 );
-
+//abcd
 export const AssessmentSimple = model<IAssessmentSimpleDocument>('AssessmentSimple', AssessmentSimpleSchema);
