@@ -1,9 +1,0 @@
-{
-  "name": "@mindloom/config",
-  "version": "0.1.0",
-  "private": true,
-  "description": "Shared ESLint and TypeScript configuration for MindLoom",
-  "scripts": {
-    "typecheck": "echo 'No typecheck required for config package'"
-  }
-}

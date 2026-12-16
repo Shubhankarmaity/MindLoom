@@ -11,7 +11,7 @@
     "dev": "npx concurrently -k -n BACKEND,WEB,AI -c cyan,magenta,yellow \"npm run dev:backend\" \"npm run dev:web\" \"npm run dev:ai\"",
     "dev:web": "powershell -Command \"cd apps/web; npx vite\"",
     "dev:backend": "powershell -Command \"cd apps/backend; npx tsx watch src/server.ts\"",
-    "dev:ai": "powershell -Command \"cd apps/ai-services; .\\venv\\Scripts\\uvicorn app.main:app --reload --port 8000\"",
+    "dev:ai": "powershell -Command \"cd apps/ai-services; .venv\\Scripts\\uvicorn app.main:app --reload --port 8000\"",
     "build:packages": "npm run build --workspace=packages/shared-types && npm run build --workspace=packages/utils",
     "build:web": "npm run build:packages && npm run build --workspace=apps/web",
     "build:backend": "npm run build:packages && npm run build --workspace=apps/backend",
