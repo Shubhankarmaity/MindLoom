@@ -54,7 +54,7 @@ export const Navbar: React.FC = () => {
         backdropFilter: 'blur(16px)',
         WebkitBackdropFilter: 'blur(16px)',
         borderBottom: '1px solid var(--border-color)',
-        transition: 'background-color 0.25s ease',
+        transition: 'background-color 0.3s ease',
       }}
     >
       <div
@@ -78,26 +78,28 @@ export const Navbar: React.FC = () => {
             textDecoration: 'none',
           }}
         >
-          <div
+          <motion.div
+            whileHover={{ scale: 1.08, rotate: 5 }}
+            whileTap={{ scale: 0.95 }}
             style={{
-              width: '32px',
-              height: '32px',
-              borderRadius: '10px',
+              width: '34px',
+              height: '34px',
+              borderRadius: '11px',
               background: 'linear-gradient(135deg, #6366f1, #a855f7)',
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
               fontWeight: 700,
               color: '#ffffff',
-              fontSize: '1rem',
-              boxShadow: '0 4px 12px rgba(99, 102, 241, 0.3)',
+              fontSize: '1.1rem',
+              boxShadow: '0 4px 14px rgba(99, 102, 241, 0.4)',
             }}
           >
             Ψ
-          </div>
+          </motion.div>
           <span
             style={{
-              fontSize: '1.2rem',
+              fontSize: '1.25rem',
               fontWeight: 700,
               color: 'var(--text-main)',
               letterSpacing: '-0.02em',
@@ -157,12 +159,14 @@ export const Navbar: React.FC = () => {
         {/* Right Controls */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           {/* Light / Dark Mode Toggle Button */}
-          <button
+          <motion.button
+            whileHover={{ scale: 1.06 }}
+            whileTap={{ scale: 0.92 }}
             onClick={toggleTheme}
             title={`Switch to ${theme === 'dark' ? 'Light' : 'Dark'} mode`}
             style={{
-              width: '36px',
-              height: '36px',
+              width: '38px',
+              height: '38px',
               borderRadius: '10px',
               backgroundColor: 'var(--bg-subcard)',
               border: '1px solid var(--border-color)',
@@ -171,12 +175,12 @@ export const Navbar: React.FC = () => {
               alignItems: 'center',
               justifyContent: 'center',
               cursor: 'pointer',
-              fontSize: '1rem',
+              fontSize: '1.05rem',
               transition: 'all 0.2s ease',
             }}
           >
             {theme === 'dark' ? '☀️' : '🌙'}
-          </button>
+          </motion.button>
 
           {isAuthenticated ? (
             <>
@@ -185,7 +189,7 @@ export const Navbar: React.FC = () => {
                 style={{
                   alignItems: 'center',
                   gap: '8px',
-                  padding: '4px 10px',
+                  padding: '4px 12px',
                   borderRadius: '20px',
                   backgroundColor: 'var(--bg-subcard)',
                   border: '1px solid var(--border-color)',
@@ -193,33 +197,28 @@ export const Navbar: React.FC = () => {
                   color: 'var(--text-main)',
                 }}
               >
-                <span
-                  style={{
-                    width: '7px',
-                    height: '7px',
-                    borderRadius: '50%',
-                    backgroundColor: '#10b981',
-                    boxShadow: '0 0 8px #10b981',
-                  }}
-                />
+                <span className="pulse-online" style={{ width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#10b981', display: 'inline-block' }} />
                 {user?.firstName || 'Patient'}
               </div>
 
-              <button
+              <motion.button
+                whileHover={{ scale: 1.03 }}
+                whileTap={{ scale: 0.97 }}
                 onClick={handleLogout}
                 className="btn-ghost hidden sm:flex"
-                style={{ height: '36px', padding: '0 12px', fontSize: '0.8rem' }}
+                style={{ height: '38px', padding: '0 14px', fontSize: '0.825rem' }}
               >
                 Sign Out
-              </button>
+              </motion.button>
 
               {/* Mobile Hamburger Toggle */}
-              <button
+              <motion.button
+                whileTap={{ scale: 0.9 }}
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
                 className="flex md:hidden"
                 style={{
-                  width: '36px',
-                  height: '36px',
+                  width: '38px',
+                  height: '38px',
                   borderRadius: '10px',
                   backgroundColor: 'var(--bg-subcard)',
                   border: '1px solid var(--border-color)',
@@ -231,16 +230,18 @@ export const Navbar: React.FC = () => {
                 }}
               >
                 {mobileMenuOpen ? '✕' : '☰'}
-              </button>
+              </motion.button>
             </>
           ) : (
             <>
-              <Link to="/auth/login" className="btn-ghost" style={{ height: '38px', padding: '0 12px' }}>
+              <Link to="/auth/login" className="btn-ghost" style={{ height: '38px', padding: '0 14px' }}>
                 Sign In
               </Link>
-              <Link to="/auth/register" className="btn-primary" style={{ height: '38px', padding: '0 14px' }}>
-                Get Started
-              </Link>
+              <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.97 }}>
+                <Link to="/auth/register" className="btn-primary" style={{ height: '38px', padding: '0 16px' }}>
+                  Get Started
+                </Link>
+              </motion.div>
             </>
           )}
         </div>

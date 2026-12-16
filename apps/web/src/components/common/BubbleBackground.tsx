@@ -3,9 +3,10 @@ import { motion } from 'framer-motion';
 
 export const BubbleBackground: React.FC = () => {
   const bubbles = [
-    { size: 280, color: 'rgba(99, 102, 241, 0.12)', top: '10%', left: '15%', duration: 18, delay: 0 },
-    { size: 340, color: 'rgba(168, 85, 247, 0.12)', top: '50%', left: '70%', duration: 22, delay: 2 },
-    { size: 220, color: 'rgba(16, 185, 129, 0.10)', top: '75%', left: '25%', duration: 16, delay: 4 },
+    { size: 360, color: 'rgba(99, 102, 241, 0.14)', top: '5%', left: '10%', duration: 20, delay: 0 },
+    { size: 420, color: 'rgba(168, 85, 247, 0.14)', top: '45%', left: '65%', duration: 24, delay: 2 },
+    { size: 280, color: 'rgba(6, 182, 212, 0.12)', top: '70%', left: '18%', duration: 18, delay: 4 },
+    { size: 300, color: 'rgba(16, 185, 129, 0.10)', top: '25%', left: '80%', duration: 22, delay: 1 },
   ];
 
   return (
@@ -27,14 +28,14 @@ export const BubbleBackground: React.FC = () => {
             height: b.size,
             borderRadius: '50%',
             backgroundColor: b.color,
-            filter: 'blur(60px)',
+            filter: 'blur(70px)',
             top: b.top,
             left: b.left,
           }}
           animate={{
-            x: [0, 40, -30, 0],
-            y: [0, -50, 30, 0],
-            scale: [1, 1.15, 0.9, 1],
+            x: [0, 45, -35, 0],
+            y: [0, -55, 35, 0],
+            scale: [1, 1.18, 0.88, 1],
           }}
           transition={{
             duration: b.duration,

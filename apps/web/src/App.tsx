@@ -101,28 +101,28 @@ function LandingPage() {
       bio: 'Architected the real-time AI microservices, SSE streaming protocol, and Jetpack Compose mobile sync.',
     },
     {
-      name: 'Gop Gop 1',
+      name: 'Soumyadip Pal',
       role: 'Senior Full-Stack & Database Lead',
       avatar: '⚡',
       color: 'linear-gradient(135deg, #3b82f6, #06b6d4)',
       bio: 'Designed the Node.js Express architecture, MongoDB Atlas cloud cluster, and secure auth modules.',
     },
     {
-      name: 'Gop Gop 2',
+      name: 'Sovan Roy',
       role: 'Senior UI/UX & Frontend Lead',
       avatar: '🎨',
       color: 'linear-gradient(135deg, #ec4899, #8b5cf6)',
       bio: 'Crafted the award-winning glassmorphic design system, Framer Motion transitions, and theme engine.',
     },
     {
-      name: 'Gop Gop 3',
+      name: 'Pritam Koley',
       role: 'AI Clinical Data Scientist',
       avatar: '🧬',
       color: 'linear-gradient(135deg, #10b981, #3b82f6)',
       bio: 'Engineered natural language symptom extraction models and 988 emergency crisis detection rules.',
     },
     {
-      name: 'Gop Gop 4',
+      name: 'Snata Bag',
       role: 'Clinical QA & Safety Lead',
       avatar: '🛡️',
       color: 'linear-gradient(135deg, #f59e0b, #ef4444)',
@@ -246,8 +246,10 @@ function LandingPage() {
 
               <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', marginBottom: '16px' }}>
                 {moods.map((m, idx) => (
-                  <button
+                  <motion.button
                     key={idx}
+                    whileHover={{ scale: 1.05, y: -2 }}
+                    whileTap={{ scale: 0.95 }}
                     onClick={() => setSelectedMood(idx)}
                     style={{
                       display: 'inline-flex',
@@ -260,25 +262,28 @@ function LandingPage() {
                       backgroundColor: selectedMood === idx ? '#6366f1' : 'var(--bg-subcard)',
                       color: selectedMood === idx ? '#ffffff' : 'var(--text-main)',
                       border: selectedMood === idx ? '1px solid #818cf8' : '1px solid var(--border-color)',
+                      boxShadow: selectedMood === idx ? '0 4px 12px rgba(99, 102, 241, 0.35)' : 'none',
                       cursor: 'pointer',
                       transition: 'all 0.2s ease',
                     }}
                   >
                     <span>{m.emoji}</span>
                     <span>{m.label}</span>
-                  </button>
+                  </motion.button>
                 ))}
               </div>
 
               {selectedMood !== null && moods[selectedMood] && (
                 <motion.div
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
+                  initial={{ opacity: 0, y: 10, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
                   style={{
-                    padding: '14px 16px',
-                    borderRadius: '12px',
-                    backgroundColor: 'rgba(99, 102, 241, 0.1)',
-                    border: '1px solid rgba(99, 102, 241, 0.25)',
+                    padding: '14px 18px',
+                    borderRadius: '14px',
+                    backgroundColor: 'rgba(99, 102, 241, 0.12)',
+                    border: '1px solid rgba(99, 102, 241, 0.3)',
+                    backdropFilter: 'blur(10px)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
@@ -289,13 +294,15 @@ function LandingPage() {
                   <span style={{ fontSize: '0.875rem', color: 'var(--text-main)', fontWeight: 500 }}>
                     {moods[selectedMood]?.rec}
                   </span>
-                  <Link
-                    to={isAuthenticated ? "/assessment/categories" : "/auth/register"}
-                    className="btn-primary"
-                    style={{ height: '34px', padding: '0 14px', fontSize: '0.8rem', whiteSpace: 'nowrap' }}
-                  >
-                    Start Check-in →
-                  </Link>
+                  <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.96 }}>
+                    <Link
+                      to={isAuthenticated ? "/assessment/categories" : "/auth/register"}
+                      className="btn-primary"
+                      style={{ height: '36px', padding: '0 16px', fontSize: '0.825rem', whiteSpace: 'nowrap' }}
+                    >
+                      Start Check-in →
+                    </Link>
+                  </motion.div>
                 </motion.div>
               )}
             </motion.div>
