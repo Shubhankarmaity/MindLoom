@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 import { useAuthStore } from '../../stores/authStore';
 import { Navbar } from '../../components/common/Navbar';
 import { AnimatedTooltip } from '../../components/common/AnimatedTooltip';
@@ -148,31 +149,64 @@ export const AnalyticsPage: React.FC = () => {
           ))}
         </div>
 
-        {/* Interactive SVG Chart */}
-        <div className="card-minimal" style={{ padding: '1.75rem', marginBottom: '2rem' }}>
-          <h3 style={{ margin: '0 0 1rem 0', fontSize: '1.1rem', color: 'var(--text-main)' }}>
-            {selectedScale} Historical Score Progression
-          </h3>
+        {/* Interactive SVG Chart Card */}
+        <motion.div
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="card-glass-glow"
+          style={{ padding: '2rem', marginBottom: '2rem' }}
+        >
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem', flexWrap: 'wrap', gap: '8px' }}>
+            <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 700, color: 'var(--text-main)' }}>
+              {selectedScale} Historical Score Progression
+            </h3>
+            <span className="badge-minimal badge-indigo">
+              Max Score: {maxScore} pts
+            </span>
+          </div>
 
-          <div style={{ position: 'relative', width: '100%', height: '260px' }}>
+          <div style={{ position: 'relative', width: '100%', height: '280px' }}>
             <svg width="100%" height="100%" viewBox="0 0 600 220" preserveAspectRatio="none" style={{ overflow: 'visible' }}>
+              <defs>
+                <linearGradient id="chartAreaGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stopColor="#a855f7" stopOpacity="0.35" />
+                  <stop offset="100%" stopColor="#6366f1" stopOpacity="0.0" />
+                </linearGradient>
+              </defs>
+
               {/* Severity Threshold Background Bands */}
-              <rect x="0" y="0" width="600" height="55" fill="rgba(239, 68, 68, 0.08)" />
-              <rect x="0" y="55" width="600" height="55" fill="rgba(245, 158, 11, 0.08)" />
-              <rect x="0" y="110" width="600" height="55" fill="rgba(59, 130, 246, 0.08)" />
-              <rect x="0" y="165" width="600" height="55" fill="rgba(34, 197, 94, 0.08)" />
+              <rect x="0" y="0" width="600" height="55" fill="rgba(239, 68, 68, 0.06)" rx="4" />
+              <rect x="0" y="55" width="600" height="55" fill="rgba(245, 158, 11, 0.06)" rx="4" />
+              <rect x="0" y="110" width="600" height="55" fill="rgba(59, 130, 246, 0.06)" rx="4" />
+              <rect x="0" y="165" width="600" height="55" fill="rgba(34, 197, 94, 0.06)" rx="4" />
 
               {/* Grid Lines */}
               <line x1="0" y1="55" x2="600" y2="55" stroke="var(--border-color)" strokeDasharray="4" />
               <line x1="0" y1="110" x2="600" y2="110" stroke="var(--border-color)" strokeDasharray="4" />
               <line x1="0" y1="165" x2="600" y2="165" stroke="var(--border-color)" strokeDasharray="4" />
 
+              {/* Gradient Area Fill under Polyline */}
+              {currentTrend.length > 1 && (
+                <polygon
+                  fill="url(#chartAreaGradient)"
+                  points={`20,210 ${currentTrend
+                    .map((item, idx) => {
+                      const x = (idx / (currentTrend.length - 1)) * 560 + 20;
+                      const y = 210 - (item.score / maxScore) * 190;
+                      return `${x},${y}`;
+                    })
+                    .join(' ')} 580,210`}
+                />
+              )}
+
               {/* Line Graph */}
               {currentTrend.length > 1 && (
                 <polyline
                   fill="none"
                   stroke="#a855f7"
-                  strokeWidth="3"
+                  strokeWidth="3.5"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
                   points={currentTrend
                     .map((item, idx) => {
                       const x = (idx / (currentTrend.length - 1)) * 560 + 20;
@@ -189,11 +223,11 @@ export const AnalyticsPage: React.FC = () => {
                 const y = 210 - (item.score / maxScore) * 190;
                 return (
                   <g key={idx}>
-                    <circle cx={x} cy={y} r="6" fill="#a855f7" stroke="#ffffff" strokeWidth="2" />
-                    <text x={x} y={y - 12} fill="var(--text-main)" fontSize="12" textAnchor="middle" fontWeight="bold">
+                    <circle cx={x} cy={y} r="7" fill="#a855f7" stroke="#ffffff" strokeWidth="2.5" />
+                    <text x={x} y={y - 14} fill="var(--text-main)" fontSize="13" textAnchor="middle" fontWeight="bold">
                       {item.score}
                     </text>
-                    <text x={x} y={235} fill="var(--text-muted)" fontSize="11" textAnchor="middle">
+                    <text x={x} y={238} fill="var(--text-muted)" fontSize="11" textAnchor="middle" fontWeight="500">
                       {item.date}
                     </text>
                   </g>
@@ -201,60 +235,63 @@ export const AnalyticsPage: React.FC = () => {
               })}
             </svg>
           </div>
-        </div>
+        </motion.div>
 
       </main>
 
       {/* Printable Clinical PDF Modal */}
       {showPdfModal && (
-        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(8px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 999, padding: '1rem' }}>
-          <div style={{ background: '#ffffff', color: '#0f172a', width: '100%', maxWidth: '750px', maxHeight: '90vh', overflowY: 'auto', borderRadius: '0.75rem', padding: '2.5rem', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5)' }}>
-            
+        <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(10px)', display: 'flex', alignItems: 'center', justifyContent: 'center', zIndex: 999, padding: '1rem' }}>
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            style={{ background: '#ffffff', color: '#0f172a', width: '100%', maxWidth: '750px', maxHeight: '90vh', overflowY: 'auto', borderRadius: '1rem', padding: '2.5rem', boxShadow: '0 25px 50px -12px rgba(0,0,0,0.5)' }}
+          >
             <div style={{ borderBottom: '2px solid #e2e8f0', paddingBottom: '1rem', marginBottom: '1.5rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
               <div>
-                <h2 style={{ margin: 0, color: '#1e293b', fontSize: '1.5rem' }}>MindLoom Clinical Progress Summary</h2>
+                <h2 style={{ margin: 0, color: '#1e293b', fontSize: '1.5rem', fontWeight: 800 }}>MindLoom Clinical Progress Summary</h2>
                 <span style={{ fontSize: '0.85rem', color: '#64748b' }}>Standardized Psychological Assessment Report</span>
               </div>
-              <button onClick={() => window.print()} style={{ padding: '0.5rem 1rem', background: '#2563eb', color: '#fff', border: 'none', borderRadius: '0.375rem', fontWeight: 600, cursor: 'pointer' }}>
+              <button onClick={() => window.print()} style={{ padding: '0.6rem 1.2rem', background: 'linear-gradient(135deg, #6366f1, #4f46e5)', color: '#fff', border: 'none', borderRadius: '0.5rem', fontWeight: 600, cursor: 'pointer' }}>
                 🖨️ Print / Save as PDF
               </button>
             </div>
 
             <div style={{ marginBottom: '1.5rem', fontSize: '0.9rem', color: '#334155' }}>
-              <p><strong>Patient Name:</strong> {user?.firstName || 'Patient'} {user?.lastName || ''}</p>
-              <p><strong>Account ID:</strong> {user?.id || 'NX-982103'}</p>
-              <p><strong>Report Date:</strong> {new Date().toLocaleDateString()}</p>
+              <p style={{ margin: '4px 0' }}><strong>Patient Name:</strong> {user?.firstName || 'Patient'} {user?.lastName || ''}</p>
+              <p style={{ margin: '4px 0' }}><strong>Account ID:</strong> {user?.id || 'NX-982103'}</p>
+              <p style={{ margin: '4px 0' }}><strong>Report Date:</strong> {new Date().toLocaleDateString()}</p>
             </div>
 
-            <h3 style={{ borderBottom: '1px solid #cbd5e1', paddingBottom: '0.4rem', color: '#1e293b' }}>Clinical Score Overview</h3>
+            <h3 style={{ borderBottom: '1px solid #cbd5e1', paddingBottom: '0.4rem', color: '#1e293b', fontWeight: 700 }}>Clinical Score Overview</h3>
             <table style={{ width: '100%', borderCollapse: 'collapse', marginBottom: '1.5rem', fontSize: '0.9rem' }}>
               <thead>
                 <tr style={{ background: '#f1f5f9', textTransform: 'uppercase', fontSize: '0.75rem', color: '#475569' }}>
-                  <th style={{ padding: '0.5rem', textAlign: 'left' }}>Assessment Scale</th>
-                  <th style={{ padding: '0.5rem', textAlign: 'center' }}>Latest Score</th>
-                  <th style={{ padding: '0.5rem', textAlign: 'left' }}>Severity Rating</th>
+                  <th style={{ padding: '0.6rem', textAlign: 'left' }}>Assessment Scale</th>
+                  <th style={{ padding: '0.6rem', textAlign: 'center' }}>Latest Score</th>
+                  <th style={{ padding: '0.6rem', textAlign: 'left' }}>Severity Rating</th>
                 </tr>
               </thead>
               <tbody>
                 <tr>
-                  <td style={{ padding: '0.6rem', borderBottom: '1px solid #e2e8f0' }}>Depression (PHQ-9)</td>
-                  <td style={{ padding: '0.6rem', borderBottom: '1px solid #e2e8f0', textAlign: 'center', fontWeight: 'bold' }}>5 / 27</td>
-                  <td style={{ padding: '0.6rem', borderBottom: '1px solid #e2e8f0', color: '#16a34a' }}>Mild / Subclinical</td>
+                  <td style={{ padding: '0.75rem', borderBottom: '1px solid #e2e8f0' }}>Depression (PHQ-9)</td>
+                  <td style={{ padding: '0.75rem', borderBottom: '1px solid #e2e8f0', textAlign: 'center', fontWeight: 'bold' }}>5 / 27</td>
+                  <td style={{ padding: '0.75rem', borderBottom: '1px solid #e2e8f0', color: '#16a34a', fontWeight: 600 }}>Mild / Subclinical</td>
                 </tr>
                 <tr>
-                  <td style={{ padding: '0.6rem', borderBottom: '1px solid #e2e8f0' }}>Anxiety (GAD-7)</td>
-                  <td style={{ padding: '0.6rem', borderBottom: '1px solid #e2e8f0', textAlign: 'center', fontWeight: 'bold' }}>4 / 21</td>
-                  <td style={{ padding: '0.6rem', borderBottom: '1px solid #e2e8f0', color: '#16a34a' }}>Minimal</td>
+                  <td style={{ padding: '0.75rem', borderBottom: '1px solid #e2e8f0' }}>Anxiety (GAD-7)</td>
+                  <td style={{ padding: '0.75rem', borderBottom: '1px solid #e2e8f0', textAlign: 'center', fontWeight: 'bold' }}>4 / 21</td>
+                  <td style={{ padding: '0.75rem', borderBottom: '1px solid #e2e8f0', color: '#16a34a', fontWeight: 600 }}>Minimal</td>
                 </tr>
               </tbody>
             </table>
 
             <div style={{ marginTop: '2rem', paddingTop: '1rem', borderTop: '1px solid #e2e8f0', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: '0.75rem', color: '#94a3b8' }}>CONFIDENTIAL CLINICAL DOCUMENT</span>
+              <span style={{ fontSize: '0.75rem', color: '#94a3b8', fontWeight: 600 }}>CONFIDENTIAL CLINICAL DOCUMENT</span>
               <button onClick={() => setShowPdfModal(false)} style={{ padding: '0.4rem 1rem', background: '#64748b', color: '#fff', border: 'none', borderRadius: '0.375rem', cursor: 'pointer' }}>Close</button>
             </div>
 
-          </div>
+          </motion.div>
         </div>
       )}
 

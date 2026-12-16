@@ -1,7 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import toast from 'react-hot-toast';
 import { assessmentService, StartSessionResponse } from './assessmentService';
+import { Navbar } from '../../components/common/Navbar';
+import { BubbleBackground } from '../../components/common/BubbleBackground';
 
 export const QuestionnaireSessionPage: React.FC = () => {
   const { sessionId } = useParams<{ sessionId: string }>();
@@ -12,6 +15,7 @@ export const QuestionnaireSessionPage: React.FC = () => {
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [direction, setDirection] = useState<number>(1);
 
   useEffect(() => {
     async function loadSession() {
@@ -32,36 +36,23 @@ export const QuestionnaireSessionPage: React.FC = () => {
     loadSession();
   }, [sessionId, navigate]);
 
-  if (isLoading || !sessionData) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-surface-50">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-10 h-10 border-4 border-primary-500 border-t-transparent rounded-full animate-spin"></div>
-          <p className="text-sm font-medium text-surface-500">Loading questionnaire...</p>
-        </div>
-      </div>
-    );
-  }
+  const currentQuestion = sessionData?.questions[currentIndex];
 
-  const currentQuestion = sessionData.questions[currentIndex];
-  const progressPct = Math.round(((currentIndex + 1) / sessionData.questions.length) * 100);
+  const handleSelectOption = useCallback(async (optionIndex: number) => {
+    if (!currentQuestion || isSubmitting || !sessionData) return;
 
-  const handleSelectOption = async (optionIndex: number) => {
-    if (!currentQuestion || isSubmitting) return;
-
-    // Save answer locally
     const updatedAnswers = { ...answers, [currentQuestion.id]: optionIndex };
     setAnswers(updatedAnswers);
 
     const isLast = currentIndex === sessionData.questions.length - 1;
 
-    // Auto advance or submit
     if (!isLast) {
+      setDirection(1);
       setCurrentIndex((prev) => prev + 1);
     } else {
       await handleSubmitAll(updatedAnswers);
     }
-  };
+  }, [currentQuestion, isSubmitting, sessionData, answers, currentIndex]);
 
   const handleSubmitAll = async (finalAnswersMap: Record<string, number>) => {
     if (!sessionId) return;
@@ -82,106 +73,213 @@ export const QuestionnaireSessionPage: React.FC = () => {
     }
   };
 
-  const isCurrentAnswered = currentQuestion ? answers[currentQuestion.id] !== undefined : false;
+  // Keyboard Navigation Hook
+  useEffect(() => {
+    function handleKeyDown(e: KeyboardEvent) {
+      if (isSubmitting || !currentQuestion) return;
 
-  return (
-    <div className="min-h-screen bg-surface-50 flex flex-col justify-between p-4 py-8">
-      {/* Header */}
-      <div className="max-w-2xl mx-auto w-full space-y-4">
-        <div className="flex justify-between items-center text-xs font-semibold text-surface-500">
-          <span>{sessionData.questionnaire.abbreviation || sessionData.questionnaire.title}</span>
-          <span>Question {currentIndex + 1} of {sessionData.questions.length}</span>
-        </div>
+      if (['1', '2', '3', '4'].includes(e.key)) {
+        const idx = parseInt(e.key, 10) - 1;
+        if (currentQuestion.options && currentQuestion.options[idx]) {
+          handleSelectOption(idx);
+        }
+      } else if (e.key === 'ArrowLeft' && currentIndex > 0) {
+        setDirection(-1);
+        setCurrentIndex((prev) => prev - 1);
+      } else if (e.key === 'ArrowRight' && sessionData && currentIndex < sessionData.questions.length - 1) {
+        if (answers[currentQuestion.id] !== undefined) {
+          setDirection(1);
+          setCurrentIndex((prev) => prev + 1);
+        }
+      }
+    }
 
-        {/* Progress Bar */}
-        <div className="h-2 w-full bg-surface-200 rounded-full overflow-hidden">
-          <div
-            className="h-full bg-primary-600 transition-all duration-300"
-            style={{ width: `${progressPct}%` }}
-          />
-        </div>
-      </div>
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isSubmitting, currentQuestion, currentIndex, sessionData, answers, handleSelectOption]);
 
-      {/* Main Question Card */}
-      {currentQuestion && (
-        <main className="max-w-2xl mx-auto w-full my-auto py-8 space-y-8 animate-fade-in">
-          {sessionData.questionnaire.instructions && currentIndex === 0 && (
-            <div className="bg-primary-50 border border-primary-200 text-primary-800 p-4 rounded-xl text-xs leading-relaxed">
-              💡 <strong>Instructions:</strong> {sessionData.questionnaire.instructions}
-            </div>
-          )}
-
-          <div className="space-y-2">
-            <h2 className="text-xl md:text-2xl font-bold text-surface-900 leading-snug">
-              {currentQuestion.text}
-            </h2>
-            {currentQuestion.helpText && (
-              <p className="text-xs text-surface-500">{currentQuestion.helpText}</p>
-            )}
-          </div>
-
-          {/* Options */}
-          <div className="space-y-3">
-            {currentQuestion.options.map((opt: any, idx: number) => {
-              const isSelected = answers[currentQuestion.id] === idx;
-              return (
-                <button
-                  key={idx}
-                  onClick={() => handleSelectOption(idx)}
-                  disabled={isSubmitting}
-                  className={`w-full text-left p-4 rounded-xl border-2 transition-all duration-200 flex items-center justify-between ${
-                    isSelected
-                      ? 'border-primary-600 bg-primary-50/50 shadow-sm'
-                      : 'border-surface-200 bg-white hover:border-primary-300 hover:bg-surface-50'
-                  }`}
-                >
-                  <span className="text-sm font-medium text-surface-800">{opt.label}</span>
-                  <div
-                    className={`w-5 h-5 rounded-full border-2 flex items-center justify-center ${
-                      isSelected ? 'border-primary-600 bg-primary-600 text-white' : 'border-surface-300'
-                    }`}
-                  >
-                    {isSelected && <span className="text-[10px]">✓</span>}
-                  </div>
-                </button>
-              );
-            })}
+  if (isLoading || !sessionData) {
+    return (
+      <div style={{ minHeight: '100vh', backgroundColor: 'var(--bg-canvas)', color: 'var(--text-main)', display: 'flex', flexDirection: 'column' }}>
+        <Navbar />
+        <main style={{ flex: 1, maxWidth: '720px', width: '100%', margin: '0 auto', padding: '40px 24px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+          <div className="card-minimal" style={{ textAlign: 'center', padding: '40px', width: '100%' }}>
+            <div style={{ width: '40px', height: '40px', border: '3px solid #6366f1', borderTopColor: 'transparent', borderRadius: '50%', margin: '0 auto 16px auto', animation: 'spin 1s linear infinite' }} />
+            <p style={{ fontSize: '0.9rem', color: 'var(--text-muted)', margin: 0 }}>Loading clinical questionnaire session...</p>
           </div>
         </main>
-      )}
-
-      {/* Footer Navigation */}
-      <div className="max-w-2xl mx-auto w-full flex justify-between items-center pt-4 border-t border-surface-200">
-        <button
-          onClick={() => setCurrentIndex((prev) => Math.max(0, prev - 1))}
-          disabled={currentIndex === 0 || isSubmitting}
-          className="btn-secondary btn-sm"
-        >
-          ← Previous
-        </button>
-
-        <span className="text-xs text-surface-400">
-          {progressPct}% Completed
-        </span>
-
-        {currentIndex < sessionData.questions.length - 1 ? (
-          <button
-            onClick={() => setCurrentIndex((prev) => prev + 1)}
-            disabled={!isCurrentAnswered || isSubmitting}
-            className="btn-primary btn-sm"
-          >
-            Next →
-          </button>
-        ) : (
-          <button
-            onClick={() => handleSubmitAll(answers)}
-            disabled={isSubmitting || !isCurrentAnswered}
-            className="btn-primary btn-sm"
-          >
-            {isSubmitting ? 'Submitting...' : 'Complete & View Results'}
-          </button>
-        )}
       </div>
+    );
+  }
+
+  const progressPct = Math.round(((currentIndex + 1) / sessionData.questions.length) * 100);
+  const isCurrentAnswered = currentQuestion ? answers[currentQuestion.id] !== undefined : false;
+
+  const slideVariants = {
+    enter: (dir: number) => ({
+      x: dir > 0 ? 40 : -40,
+      opacity: 0,
+    }),
+    center: {
+      x: 0,
+      opacity: 1,
+    },
+    exit: (dir: number) => ({
+      x: dir < 0 ? 40 : -40,
+      opacity: 0,
+    }),
+  };
+
+  return (
+    <div style={{ minHeight: '100vh', backgroundColor: 'var(--bg-canvas)', color: 'var(--text-main)', display: 'flex', flexDirection: 'column', position: 'relative' }}>
+      <BubbleBackground />
+      <Navbar />
+
+      <main style={{ flex: 1, maxWidth: '800px', width: '100%', margin: '0 auto', padding: '36px 24px 60px 24px', position: 'relative', zIndex: 1, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '24px' }}>
+        
+        {/* Session Progress Header */}
+        <div className="card-minimal" style={{ padding: '20px 24px', borderRadius: '18px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+            <span className="badge-minimal badge-indigo">
+              {sessionData.questionnaire.abbreviation || sessionData.questionnaire.title}
+            </span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <span className="badge-minimal" style={{ backgroundColor: 'var(--bg-subcard)', color: 'var(--text-muted)', fontSize: '0.75rem' }}>
+                ⌨️ Press 1-4 or Arrows
+              </span>
+              <span style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-main)' }}>
+                {currentIndex + 1} / {sessionData.questions.length}
+              </span>
+            </div>
+          </div>
+
+          {/* Animated Progress Bar */}
+          <div style={{ width: '100%', height: '8px', backgroundColor: 'var(--bg-subcard)', borderRadius: '4px', overflow: 'hidden' }}>
+            <motion.div
+              animate={{ width: `${progressPct}%` }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              style={{ height: '100%', background: 'linear-gradient(90deg, #6366f1, #a855f7)', borderRadius: '4px' }}
+            />
+          </div>
+        </div>
+
+        {/* Question Card with Directional Animation */}
+        <AnimatePresence mode="wait" custom={direction}>
+          {currentQuestion && (
+            <motion.div
+              key={currentQuestion.id}
+              custom={direction}
+              variants={slideVariants}
+              initial="enter"
+              animate="center"
+              exit="exit"
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              className="card-glass-glow"
+              style={{ padding: '36px 32px', display: 'flex', flexDirection: 'column', gap: '24px' }}
+            >
+              {sessionData.questionnaire.instructions && currentIndex === 0 && (
+                <div style={{ padding: '12px 16px', borderRadius: '12px', backgroundColor: 'rgba(99, 102, 241, 0.12)', border: '1px solid rgba(99, 102, 241, 0.25)', fontSize: '0.85rem', color: 'var(--text-main)', lineHeight: 1.5 }}>
+                  💡 <strong>Instructions:</strong> {sessionData.questionnaire.instructions}
+                </div>
+              )}
+
+              <div>
+                <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-main)', margin: '0 0 6px 0', lineHeight: 1.35, letterSpacing: '-0.015em' }}>
+                  {currentQuestion.text}
+                </h2>
+                {currentQuestion.helpText && (
+                  <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', margin: 0 }}>{currentQuestion.helpText}</p>
+                )}
+              </div>
+
+              {/* Options */}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                {currentQuestion.options.map((opt: any, idx: number) => {
+                  const isSelected = answers[currentQuestion.id] === idx;
+                  return (
+                    <motion.button
+                      key={idx}
+                      whileHover={{ scale: 1.015, x: 4 }}
+                      whileTap={{ scale: 0.985 }}
+                      onClick={() => handleSelectOption(idx)}
+                      disabled={isSubmitting}
+                      style={{
+                        width: '100%',
+                        textAlign: 'left',
+                        padding: '16px 20px',
+                        borderRadius: '14px',
+                        backgroundColor: isSelected ? 'rgba(99, 102, 241, 0.2)' : 'var(--bg-subcard)',
+                        border: isSelected ? '1px solid #6366f1' : '1px solid var(--border-color)',
+                        boxShadow: isSelected ? '0 0 16px rgba(99, 102, 241, 0.3)' : 'none',
+                        color: 'var(--text-main)',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'space-between',
+                        cursor: 'pointer',
+                        transition: 'all 0.2s ease',
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                        <span style={{ width: '26px', height: '26px', borderRadius: '8px', backgroundColor: isSelected ? '#6366f1' : 'rgba(125, 125, 125, 0.15)', color: isSelected ? '#fff' : 'var(--text-muted)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.75rem', fontWeight: 700 }}>
+                          {idx + 1}
+                        </span>
+                        <span style={{ fontSize: '0.95rem', fontWeight: isSelected ? 600 : 400 }}>{opt.label}</span>
+                      </div>
+                      <div style={{ width: '22px', height: '22px', borderRadius: '50%', border: isSelected ? '2px solid #6366f1' : '2px solid var(--border-color)', backgroundColor: isSelected ? '#6366f1' : 'transparent', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: '0.75rem' }}>
+                        {isSelected && '✓'}
+                      </div>
+                    </motion.button>
+                  );
+                })}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+
+        {/* Footer Navigation */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: '16px', borderTop: '1px solid var(--border-color)' }}>
+          <button
+            onClick={() => {
+              setDirection(-1);
+              setCurrentIndex((prev) => Math.max(0, prev - 1));
+            }}
+            disabled={currentIndex === 0 || isSubmitting}
+            className="btn-secondary"
+            style={{ height: '40px', padding: '0 16px', fontSize: '0.85rem' }}
+          >
+            ← Previous
+          </button>
+
+          <span style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
+            {progressPct}% Completed
+          </span>
+
+          {currentIndex < sessionData.questions.length - 1 ? (
+            <button
+              onClick={() => {
+                setDirection(1);
+                setCurrentIndex((prev) => prev + 1);
+              }}
+              disabled={!isCurrentAnswered || isSubmitting}
+              className="btn-primary"
+              style={{ height: '40px', padding: '0 18px', fontSize: '0.85rem' }}
+            >
+              Next →
+            </button>
+          ) : (
+            <button
+              onClick={() => handleSubmitAll(answers)}
+              disabled={isSubmitting || !isCurrentAnswered}
+              className="btn-primary"
+              style={{ height: '40px', padding: '0 20px', fontSize: '0.85rem', fontWeight: 600 }}
+            >
+              {isSubmitting ? 'Submitting...' : 'Complete & View Results ✓'}
+            </button>
+          )}
+        </div>
+
+      </main>
     </div>
   );
 };
+

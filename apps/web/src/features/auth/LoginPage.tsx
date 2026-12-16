@@ -49,24 +49,26 @@ export const LoginPage: React.FC = () => {
     <div style={{ minHeight: '100vh', backgroundColor: 'var(--bg-canvas)', color: 'var(--text-main)', display: 'flex', flexDirection: 'column', transition: 'background-color 0.25s ease, color 0.25s ease' }}>
       <Navbar />
 
-      <main style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 20px' }}>
+      <main style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '40px 20px', position: 'relative', zIndex: 1 }}>
+        <div className="hero-glow" style={{ width: '450px', height: '300px', top: '10%' }} />
+
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-          className="card-minimal"
-          style={{ width: '100%', maxWidth: '440px' }}
+          initial={{ opacity: 0, y: 25, scale: 0.98 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          className="card-glass-glow"
+          style={{ width: '100%', maxWidth: '450px', padding: '36px 32px' }}
         >
           {/* Header */}
           <div style={{ textAlign: 'center', marginBottom: '28px' }}>
-            <span className="badge-minimal badge-indigo" style={{ marginBottom: '12px' }}>
-              Authentication Portal
+            <span className="badge-minimal badge-indigo" style={{ marginBottom: '12px', padding: '5px 14px' }}>
+              🔒 AES-256 Encrypted Portal
             </span>
-            <h1 style={{ fontSize: '1.75rem', fontWeight: 700, color: 'var(--text-main)', margin: '8px 0 4px 0', letterSpacing: '-0.02em' }}>
+            <h1 style={{ fontSize: '1.85rem', fontWeight: 800, color: 'var(--text-main)', margin: '8px 0 6px 0', letterSpacing: '-0.02em' }}>
               Welcome Back
             </h1>
             <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', margin: 0 }}>
-              Sign in to access your assessment &amp; therapy portal
+              Sign in to access your confidential therapy &amp; assessment logs
             </p>
           </div>
 
@@ -92,7 +94,7 @@ export const LoginPage: React.FC = () => {
                 <label style={{ fontSize: '0.85rem', fontWeight: 500, color: 'var(--text-main)' }} htmlFor="password">
                   Password
                 </label>
-                <Link to="/auth/forgot-password" style={{ fontSize: '0.75rem', color: '#6366f1', textDecoration: 'none' }}>
+                <Link to="/auth/forgot-password" style={{ fontSize: '0.75rem', color: '#818cf8', textDecoration: 'none', fontWeight: 500 }}>
                   Forgot password?
                 </Link>
               </div>
@@ -107,14 +109,16 @@ export const LoginPage: React.FC = () => {
               {errors.password && <p style={{ fontSize: '0.75rem', color: '#f87171', marginTop: '4px' }}>{errors.password.message}</p>}
             </div>
 
-            <button
+            <motion.button
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
               type="submit"
               disabled={isSubmitting}
               className="btn-primary"
-              style={{ width: '100%', height: '46px', marginTop: '8px', fontSize: '0.95rem' }}
+              style={{ width: '100%', height: '46px', marginTop: '8px', fontSize: '0.95rem', fontWeight: 600 }}
             >
-              {isSubmitting ? 'Signing in...' : 'Sign In'}
-            </button>
+              {isSubmitting ? 'Signing in...' : 'Sign In to Portal →'}
+            </motion.button>
           </form>
 
           {/* Divider */}
@@ -134,7 +138,7 @@ export const LoginPage: React.FC = () => {
           <div style={{ textAlign: 'center', marginTop: '24px', paddingTop: '20px', borderTop: '1px solid var(--border-color)' }}>
             <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', margin: 0 }}>
               Don't have an account?{' '}
-              <Link to="/auth/register" style={{ fontWeight: 600, color: '#6366f1', textDecoration: 'none' }}>
+              <Link to="/auth/register" style={{ fontWeight: 600, color: '#818cf8', textDecoration: 'none' }}>
                 Create Account
               </Link>
             </p>
