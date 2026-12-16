@@ -104,6 +104,11 @@ export class AssessmentService {
 
     const questionnaire = await this.assessmentRepo.getQuestionnaireById(session.questionnaireId.toString());
     const questions = await this.assessmentRepo.getQuestionsByQuestionnaireId(session.questionnaireId.toString());
+    const existingAnswers = await this.assessmentRepo.getAnswersForSession(sessionId);
+    const savedAnswers: Record<string, number> = {};
+    for (const ans of existingAnswers) {
+      savedAnswers[ans.questionId.toString()] = ans.selectedOptionIndex;
+    }
 
     return {
       session: {
@@ -119,6 +124,7 @@ export class AssessmentService {
         title: questionnaire?.title || '',
         abbreviation: questionnaire?.abbreviation || '',
         instructions: questionnaire?.instructions || '',
+        timeframeText: questionnaire?.timeframeText || '',
       },
       questions: questions.map((q) => ({
         id: q.id || q._id.toString(),
@@ -129,6 +135,7 @@ export class AssessmentService {
         options: q.options,
         isRequired: q.isRequired,
       })),
+      savedAnswers,
     };
   }
 
@@ -220,12 +227,16 @@ export class AssessmentService {
           rawScore: result.rawScore,
           totalScore: result.totalScore,
           maxPossibleScore: result.maxPossibleScore,
-          percentage: result.percentage || percentage(result.totalScore, result.maxPossibleScore),
+          percentage:
+            result.percentage ??
+            (result.maxPossibleScore > 0 ? percentage(result.totalScore, result.maxPossibleScore) : 0),
         },
+        subscaleResults: result.subscaleResults || [],
         severity: result.severity,
         interpretation: result.interpretation,
         recommendation: result.recommendation,
         requiresProfessionalReferral: result.requiresProfessionalReferral,
+        riskFlagsDetected: result.riskFlagsDetected || [],
         isBaseline: result.isBaseline,
         changeFromPrevious: result.changeFromPrevious,
         createdAt: resultObj.createdAt ? new Date(resultObj.createdAt).toISOString() : new Date().toISOString(),
@@ -271,7 +282,28 @@ export class AssessmentService {
     const totalScore = answers.reduce((sum, a) => sum + a.adjustedScore, 0);
     const rawScore = answers.reduce((sum, a) => sum + a.rawScore, 0);
     const maxPossibleScore = questionnaire.maxScore;
-    const scorePct = percentage(totalScore, maxPossibleScore);
+    const scorePct = maxPossibleScore > 0 ? percentage(totalScore, maxPossibleScore) : 0;
+
+    // Compute subscale breakdown if configured on the questionnaire
+    const subscaleResults = (questionnaire.subscales || []).map((sub) => {
+      const idxSet = new Set(sub.questionIndices || []);
+      const subAnswers = answers.filter((a) => idxSet.has(a.questionOrder));
+      const subScore = subAnswers.reduce((sum, a) => sum + a.adjustedScore, 0);
+      const subMax = sub.maxScore || sub.questionIndices.length * 4 || 1;
+      return {
+        name: sub.name,
+        score: subScore,
+        maxScore: subMax,
+        percentage: percentage(subScore, subMax),
+      };
+    });
+
+    // Check for personal safety / self-harm risk flags
+    const riskFlagsDetected: string[] = [];
+    const safetySubscale = subscaleResults.find((s) => s.name.toLowerCase().includes('safety'));
+    if (safetySubscale && safetySubscale.score >= 3) {
+      riskFlagsDetected.push('personal-safety-alert');
+    }
 
     // Match severity range from questionnaire schema
     const fallbackSeverity = {
@@ -319,6 +351,7 @@ export class AssessmentService {
       totalScore,
       maxPossibleScore,
       percentage: scorePct,
+      subscaleResults,
       severity: {
         level: (matchedSeverity.label || 'Assessed').toLowerCase().replace(/\s+/g, '-'),
         label: matchedSeverity.label || 'Assessed',
@@ -326,7 +359,9 @@ export class AssessmentService {
       },
       interpretation: matchedSeverity.interpretation || 'Score evaluated.',
       recommendation: matchedSeverity.recommendation || 'Follow daily therapy exercises.',
-      requiresProfessionalReferral: matchedSeverity.requiresProfessionalReferral || false,
+      requiresProfessionalReferral:
+        Boolean(matchedSeverity.requiresProfessionalReferral) || riskFlagsDetected.length > 0,
+      riskFlagsDetected,
       isBaseline,
       previousResultId: previousResult ? (previousResult.id || previousResult._id.toString()) : undefined,
       changeFromPrevious,

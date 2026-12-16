@@ -24,7 +24,19 @@ export const QuestionnaireSessionPage: React.FC = () => {
         const data = await assessmentService.getSession(sessionId);
         setSessionData(data);
         if (data.session.status === 'completed') {
+          localStorage.removeItem('mindloom_active_session_id');
+          localStorage.removeItem('mindloom_active_session_title');
           navigate(`/assessment/results/${sessionId}`);
+          return;
+        }
+        localStorage.setItem('mindloom_active_session_id', data.session.id);
+        localStorage.setItem('mindloom_active_session_title', data.questionnaire.title || 'Assessment');
+        if (data.savedAnswers && Object.keys(data.savedAnswers).length > 0) {
+          setAnswers(data.savedAnswers);
+          const firstUnanswered = data.questions.findIndex((q) => data.savedAnswers![q.id] === undefined);
+          if (firstUnanswered >= 0) {
+            setCurrentIndex(firstUnanswered);
+          }
         }
       } catch {
         toast.error('Failed to load session.');
@@ -39,20 +51,29 @@ export const QuestionnaireSessionPage: React.FC = () => {
   const currentQuestion = sessionData?.questions[currentIndex];
 
   const handleSelectOption = useCallback(async (optionIndex: number) => {
-    if (!currentQuestion || isSubmitting || !sessionData) return;
+    if (!currentQuestion || isSubmitting || !sessionData || !sessionId) return;
 
     const updatedAnswers = { ...answers, [currentQuestion.id]: optionIndex };
     setAnswers(updatedAnswers);
 
     const isLast = currentIndex === sessionData.questions.length - 1;
 
+    // Persist individual answer right away so progress is saved
     if (!isLast) {
-      setDirection(1);
-      setCurrentIndex((prev) => prev + 1);
+      assessmentService
+        .submitAnswers(sessionId, [{ questionId: currentQuestion.id, selectedOptionIndex: optionIndex }], false)
+        .catch(() => {
+          // Will be retried on final submission
+        });
+
+      setTimeout(() => {
+        setDirection(1);
+        setCurrentIndex((prev) => Math.min(sessionData.questions.length - 1, prev + 1));
+      }, 200);
     } else {
       await handleSubmitAll(updatedAnswers);
     }
-  }, [currentQuestion, isSubmitting, sessionData, answers, currentIndex]);
+  }, [currentQuestion, isSubmitting, sessionData, sessionId, answers, currentIndex]);
 
   const handleSubmitAll = async (finalAnswersMap: Record<string, number>) => {
     if (!sessionId) return;
@@ -64,8 +85,19 @@ export const QuestionnaireSessionPage: React.FC = () => {
       }));
 
       await assessmentService.submitAnswers(sessionId, payloadAnswers, true);
-      toast.success('Assessment completed!');
-      navigate(`/assessment/results/${sessionId}`);
+      localStorage.removeItem('mindloom_active_session_id');
+      localStorage.removeItem('mindloom_active_session_title');
+      const isDemo =
+        sessionData?.questionnaire.abbreviation === 'SMHA-DEMO' ||
+        sessionData?.questionnaire.title?.includes('Demographic Information');
+
+      if (isDemo) {
+        toast.success('Demographic information saved! Now choose an assessment section.');
+        navigate('/assessment/categories');
+      } else {
+        toast.success('Assessment completed!');
+        navigate(`/assessment/results/${sessionId}`);
+      }
     } catch (err: any) {
       toast.error(err.response?.data?.error?.message || 'Failed to submit assessment.');
     } finally {
@@ -78,7 +110,7 @@ export const QuestionnaireSessionPage: React.FC = () => {
     function handleKeyDown(e: KeyboardEvent) {
       if (isSubmitting || !currentQuestion) return;
 
-      if (['1', '2', '3', '4'].includes(e.key)) {
+      if (/^[1-9]$/.test(e.key)) {
         const idx = parseInt(e.key, 10) - 1;
         if (currentQuestion.options && currentQuestion.options[idx]) {
           handleSelectOption(idx);
@@ -145,7 +177,7 @@ export const QuestionnaireSessionPage: React.FC = () => {
             </span>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <span className="badge-minimal" style={{ backgroundColor: 'var(--bg-subcard)', color: 'var(--text-muted)', fontSize: '0.75rem' }}>
-                ⌨️ Press 1-4 or Arrows
+                ⌨️ Press 1-{Math.min(9, currentQuestion?.options?.length || 4)} or Arrows
               </span>
               <span style={{ fontSize: '0.875rem', fontWeight: 700, color: 'var(--text-main)' }}>
                 {currentIndex + 1} / {sessionData.questions.length}
@@ -184,12 +216,14 @@ export const QuestionnaireSessionPage: React.FC = () => {
               )}
 
               <div>
+                {currentQuestion.helpText && (
+                  <span className="badge-minimal badge-indigo" style={{ marginBottom: '10px', display: 'inline-flex', fontSize: '0.75rem' }}>
+                    {currentQuestion.helpText}
+                  </span>
+                )}
                 <h2 style={{ fontSize: '1.4rem', fontWeight: 800, color: 'var(--text-main)', margin: '0 0 6px 0', lineHeight: 1.35, letterSpacing: '-0.015em' }}>
                   {currentQuestion.text}
                 </h2>
-                {currentQuestion.helpText && (
-                  <p style={{ fontSize: '0.875rem', color: 'var(--text-muted)', margin: 0 }}>{currentQuestion.helpText}</p>
-                )}
               </div>
 
               {/* Options */}

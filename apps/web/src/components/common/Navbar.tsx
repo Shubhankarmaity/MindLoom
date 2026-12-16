@@ -13,6 +13,20 @@ export const Navbar: React.FC = () => {
   });
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+  const [scrollProgress, setScrollProgress] = useState(0);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const y = window.scrollY;
+      setIsScrolled(y > 24);
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(docHeight > 0 ? Math.min(100, Math.round((y / docHeight) * 100)) : 0);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -34,6 +48,7 @@ export const Navbar: React.FC = () => {
   };
 
   const navLinks = [
+    { label: 'Home', path: '/' },
     { label: 'Dashboard', path: '/patient/dashboard' },
     { label: 'Assessments', path: '/assessment/categories' },
     { label: 'AI Therapy', path: '/ai/chat' },
@@ -42,35 +57,43 @@ export const Navbar: React.FC = () => {
   ];
 
   return (
-    <motion.header
-      initial={{ y: -20, opacity: 0 }}
-      animate={{ y: 0, opacity: 1 }}
-      transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-      style={{
-        position: 'sticky',
-        top: 0,
-        zIndex: 50,
-        backgroundColor: 'var(--bg-navbar)',
-        backdropFilter: 'blur(16px)',
-        WebkitBackdropFilter: 'blur(16px)',
-        borderBottom: '1px solid var(--border-color)',
-        transition: 'background-color 0.3s ease',
-      }}
-    >
+    <>
+      <motion.header
+        initial={{ y: -20, opacity: 0 }}
+        animate={{
+          y: 0,
+          opacity: 1,
+        }}
+        transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+        style={{
+          position: 'fixed',
+          top: 0,
+          left: 0,
+          right: 0,
+          zIndex: 50,
+          backgroundColor: 'var(--bg-navbar)',
+          backdropFilter: isScrolled ? 'blur(20px) saturate(160%)' : 'blur(12px)',
+          WebkitBackdropFilter: isScrolled ? 'blur(20px) saturate(160%)' : 'blur(12px)',
+          borderBottom: 'none',
+          boxShadow: isScrolled ? '0 10px 30px rgba(0, 0, 0, 0.22)' : 'none',
+          transition: 'background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease',
+        }}
+      >
       <div
         style={{
           maxWidth: '1200px',
           margin: '0 auto',
           padding: '0 20px',
-          height: '64px',
+          height: isScrolled ? '58px' : '64px',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
+          transition: 'height 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
         }}
       >
         {/* Brand Logo */}
         <Link
-          to={isAuthenticated ? '/patient/dashboard' : '/'}
+          to="/"
           style={{
             display: 'flex',
             alignItems: 'center',
@@ -126,13 +149,16 @@ export const Navbar: React.FC = () => {
                   to={link.path}
                   style={{
                     position: 'relative',
-                    padding: '8px 14px',
-                    borderRadius: '8px',
-                    fontSize: '0.875rem',
-                    fontWeight: 500,
+                    padding: '7px 15px',
+                    borderRadius: '9999px',
+                    fontSize: '0.85rem',
+                    fontWeight: isActive ? 600 : 500,
                     textDecoration: 'none',
-                    color: isActive ? 'var(--text-main)' : 'var(--text-muted)',
-                    transition: 'color 0.2s ease',
+                    color: isActive ? '#ffffff' : 'var(--text-muted)',
+                    backgroundColor: isActive ? 'transparent' : 'rgba(255, 255, 255, 0.04)',
+                    border: isActive ? '1px solid transparent' : '1px solid rgba(255, 255, 255, 0.08)',
+                    backdropFilter: 'blur(10px)',
+                    transition: 'all 0.25s ease',
                   }}
                 >
                   {link.label}
@@ -142,9 +168,10 @@ export const Navbar: React.FC = () => {
                       style={{
                         position: 'absolute',
                         inset: 0,
-                        backgroundColor: 'var(--bg-subcard)',
-                        border: '1px solid var(--border-color)',
-                        borderRadius: '8px',
+                        background: 'linear-gradient(135deg, rgba(99, 102, 241, 0.85), rgba(168, 85, 247, 0.78))',
+                        border: '1px solid rgba(255, 255, 255, 0.28)',
+                        boxShadow: '0 0 18px rgba(99, 102, 241, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3)',
+                        borderRadius: '9999px',
                         zIndex: -1,
                       }}
                       transition={{ type: 'spring', stiffness: 380, damping: 30 }}
@@ -306,5 +333,7 @@ export const Navbar: React.FC = () => {
         )}
       </AnimatePresence>
     </motion.header>
+    <div style={{ height: '64px', flexShrink: 0 }} />
+    </>
   );
 };

@@ -18,6 +18,7 @@ export interface StartSessionResponse {
     timeframeText?: string;
   };
   questions: IQuestion[];
+  savedAnswers?: Record<string, number>;
 }
 
 export interface AssessmentResultData {
@@ -35,6 +36,12 @@ export interface AssessmentResultData {
       maxPossibleScore: number;
       percentage: number;
     };
+    subscaleResults?: Array<{
+      name: string;
+      score: number;
+      maxScore: number;
+      percentage?: number;
+    }>;
     severity: {
       level: string;
       label: string;
@@ -43,6 +50,7 @@ export interface AssessmentResultData {
     interpretation: string;
     recommendation?: string;
     requiresProfessionalReferral: boolean;
+    riskFlagsDetected?: string[];
     isBaseline: boolean;
     changeFromPrevious?: {
       scoreDelta: number;

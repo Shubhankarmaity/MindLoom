@@ -1,11 +1,17 @@
 import app from './app';
 import { config } from './config';
 import { connectDatabase, disconnectDatabase } from './database';
+import { seedStudentMentalHealthAssessment } from './database/seeds/studentMentalHealth.seed';
 import { logger } from './shared';
 
 async function startServer() {
   // Connect to MongoDB
   await connectDatabase();
+
+  // Ensure Student Mental Health Assessment is available
+  await seedStudentMentalHealthAssessment().catch((err) => {
+    logger.warn('Auto-seed for Student Mental Health Assessment skipped:', err);
+  });
 
   // Start HTTP server
   const server = app.listen(config.port, () => {

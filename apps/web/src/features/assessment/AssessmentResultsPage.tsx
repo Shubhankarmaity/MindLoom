@@ -133,12 +133,15 @@ export const AssessmentResultsPage: React.FC = () => {
           <Link to="/patient/dashboard" className="btn-ghost" style={{ height: '38px', padding: '0 12px' }}>
             ← Back to Dashboard
           </Link>
-          <div style={{ display: 'flex', gap: '10px' }}>
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap' }}>
             <button onClick={handlePrint} className="btn-secondary" style={{ height: '38px', padding: '0 14px', fontSize: '0.825rem' }}>
               🖨️ Export PDF / Print Report
             </button>
-            <Link to="/assessment/history" className="btn-primary" style={{ height: '38px', padding: '0 14px', fontSize: '0.825rem' }}>
-              View Assessment History →
+            <Link to="/analytics" className="btn-primary" style={{ height: '38px', padding: '0 14px', fontSize: '0.825rem' }}>
+              📊 View Analytics Breakdown →
+            </Link>
+            <Link to="/assessment/history" className="btn-secondary" style={{ height: '38px', padding: '0 14px', fontSize: '0.825rem' }}>
+              History
             </Link>
           </div>
         </div>
@@ -229,6 +232,39 @@ export const AssessmentResultsPage: React.FC = () => {
           </div>
         </motion.div>
 
+        {/* Domain / Subscale Breakdown (when available, e.g. SMHA) */}
+        {result.subscaleResults && result.subscaleResults.length > 0 && (
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+            className="card-minimal"
+          >
+            <h3 style={{ fontSize: '0.95rem', fontWeight: 700, color: 'var(--text-main)', textTransform: 'uppercase', letterSpacing: '0.05em', marginBottom: '16px' }}>
+              Domain &amp; Section Analysis
+            </h3>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
+              {result.subscaleResults.map((sub) => {
+                const pct = sub.percentage ?? Math.round((sub.score / (sub.maxScore || 1)) * 100);
+                const barColor = pct >= 70 ? '#ef4444' : pct >= 45 ? '#f59e0b' : pct >= 25 ? '#3b82f6' : '#10b981';
+                return (
+                  <div key={sub.name} style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.875rem' }}>
+                      <span style={{ fontWeight: 600, color: 'var(--text-main)' }}>{sub.name}</span>
+                      <span style={{ fontWeight: 700, color: barColor }}>
+                        {sub.score} / {sub.maxScore} ({pct}%)
+                      </span>
+                    </div>
+                    <div style={{ width: '100%', height: '8px', backgroundColor: 'var(--bg-subcard)', borderRadius: '4px', overflow: 'hidden' }}>
+                      <div style={{ width: `${Math.min(100, pct)}%`, height: '100%', backgroundColor: barColor, borderRadius: '4px', transition: 'width 0.6s ease' }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </motion.div>
+        )}
+
         {/* Clinical Interpretation & Recommendation */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -254,6 +290,22 @@ export const AssessmentResultsPage: React.FC = () => {
             </p>
           </div>
         </motion.div>
+
+        {/* Crisis Support Banner if personal-safety-alert detected */}
+        {result.riskFlagsDetected?.includes('personal-safety-alert') && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96 }}
+            animate={{ opacity: 1, scale: 1 }}
+            style={{ padding: '18px 24px', borderRadius: '16px', backgroundColor: 'rgba(239, 68, 68, 0.14)', border: '1px solid #ef4444', display: 'flex', flexDirection: 'column', gap: '6px' }}
+          >
+            <h4 style={{ fontSize: '1rem', fontWeight: 800, color: '#ef4444', margin: 0 }}>
+              🆘 Immediate Support Available (988 Lifeline)
+            </h4>
+            <p style={{ fontSize: '0.875rem', color: 'var(--text-main)', margin: 0, lineHeight: 1.5 }}>
+              You indicated thoughts of hurting yourself or not wanting to live. You are not alone—please reach out to the <strong>988 Suicide &amp; Crisis Lifeline</strong> (call or text 988 in the US/Canada), contact your campus counseling center, or reach out to a trusted person right away.
+            </p>
+          </motion.div>
+        )}
 
         {/* Professional Consultation Warning */}
         {result.requiresProfessionalReferral && (

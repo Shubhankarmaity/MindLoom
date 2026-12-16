@@ -90,10 +90,12 @@ export class AssessmentRepository {
     totalScore: number;
     maxPossibleScore: number;
     percentage: number;
+    subscaleResults?: { name: string; score: number; maxScore: number; percentage?: number }[];
     severity: { level: string; label: string; color?: string };
     interpretation: string;
     recommendation?: string;
     requiresProfessionalReferral: boolean;
+    riskFlagsDetected?: string[];
     isBaseline: boolean;
     previousResultId?: string;
     changeFromPrevious?: { scoreDelta: number; trend: 'improving' | 'stable' | 'worsening' };
