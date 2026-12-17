@@ -49,6 +49,23 @@ describe('AssessmentService', () => {
     });
   });
 
+  describe('getQuestionnairesByCategory', () => {
+    it('should include questionnaire slugs', async () => {
+      mockAssessmentRepo.getQuestionnairesByCategory.mockResolvedValue([
+        {
+          id: 'q-1',
+          title: 'Demographic Information',
+          slug: 'smha-demographics',
+          abbreviation: 'SMHA-DEMO',
+        },
+      ]);
+
+      const result = await assessmentService.getQuestionnairesByCategory('cat-1');
+
+      expect(result[0]?.slug).toBe('smha-demographics');
+    });
+  });
+
   describe('startSession', () => {
     it('should create session and return questionnaire with questions', async () => {
       mockAssessmentRepo.getQuestionnaireById.mockResolvedValue({

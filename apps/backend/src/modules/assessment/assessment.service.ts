@@ -32,6 +32,7 @@ export class AssessmentService {
     return questionnaires.map((q) => ({
       id: q.id || q._id.toString(),
       title: q.title,
+      slug: q.slug,
       abbreviation: q.abbreviation,
       description: q.description,
       totalQuestions: q.totalQuestions,
