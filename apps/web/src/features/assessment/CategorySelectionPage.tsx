@@ -59,7 +59,7 @@ export const CategorySelectionPage: React.FC = () => {
 
       const qList = await assessmentService.getQuestionnaires(category.id);
       const demoQ = qList.find(
-        (q) => q.abbreviation === 'SMHA-DEMO' || q.slug === 'smha-demographics',
+        (q) => q.abbreviation === 'SMHA-DEMO' || ('slug' in q && q.slug === 'smha-demographics'),
       );
 
       if (demoQ) {

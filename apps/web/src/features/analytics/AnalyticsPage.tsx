@@ -249,8 +249,8 @@ export const AnalyticsPage: React.FC = () => {
             {/* Highest / Primary Psychological Concern Highlight */}
             {(() => {
               const completed = analyticsData.smhaDisorderProfile.filter((d) => d.completed);
-              if (completed.length === 0) return null;
               const highest = [...completed].sort((a, b) => b.percentage - a.percentage)[0];
+              if (!highest) return null;
               return (
                 <div
                   style={{
