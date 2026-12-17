@@ -1,5 +1,6 @@
 import { Questionnaire, Question } from '../../models';
 import { logger } from '../../shared';
+import { seedStudentMentalHealthAssessment } from './studentMentalHealth.seed';
 
 export async function seedQuestionnaires(categoryIdMap: Map<string, string>): Promise<void> {
   logger.info('Seeding Validated Questionnaires & Questions...');
@@ -393,5 +394,7 @@ export async function seedQuestionnaires(categoryIdMap: Map<string, string>): Pr
     });
   }
 
-  logger.info('Successfully seeded PHQ-9, GAD-7, PSS-10, and ISI questionnaires!');
+  await seedStudentMentalHealthAssessment(categoryIdMap.get('student-mental-health'));
+
+  logger.info('Successfully seeded PHQ-9, GAD-7, PSS-10, ISI, and SMHA questionnaires!');
 }

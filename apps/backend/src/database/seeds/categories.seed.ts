@@ -3,6 +3,23 @@ import { logger } from '../../shared';
 
 export const categoriesData = [
   {
+    name: 'Student Mental Health',
+    slug: 'student-mental-health',
+    description: 'Comprehensive 14-day student mental health screening covering academic stress, worry, mood, sleep, habits, and personal safety.',
+    shortDescription: 'Comprehensive student stress, mood, and wellbeing screening',
+    icon: 'graduation-cap',
+    color: '#6366f1',
+    riskLevel: 'high',
+    professionalReferralThreshold: 'moderate',
+    displayOrder: 0,
+    symptoms: [
+      { name: 'Academic Stress', description: 'Pressure from workload, exams, finances, and expectations.' },
+      { name: 'Worry & Attention', description: 'Anxious thoughts, difficulty focusing, and physical tension.' },
+      { name: 'Mood & Energy', description: 'Low mood, loss of enjoyment, sleep trouble, and fatigue.' },
+      { name: 'Habits & Safety', description: 'Avoidance, procrastination, and personal safety check-ins.' },
+    ],
+  },
+  {
     name: 'Depression',
     slug: 'depression',
     description: 'Persistent feelings of sadness, loss of interest, low energy, and emotional distress.',

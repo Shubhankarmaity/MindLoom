@@ -140,6 +140,7 @@ export interface IQuestionnaire {
   id: string;
   categoryId: string;
   title: string;
+  slug: string;
   abbreviation?: string;
   description?: string;
   instructions?: string;
